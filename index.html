@@ -71,6 +71,46 @@
   }
   #toast.show { transform: translateX(-50%) translateY(0); }
 
+  #start-screen {
+    position: absolute; inset: 0; z-index: 60;
+    background: #161926;
+    background-image: linear-gradient(rgba(120, 224, 143, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 224, 143, 0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    transition: opacity 0.35s ease;
+  }
+  #start-screen.hiding { opacity: 0; pointer-events: none; }
+  .start-logo {
+    width: 268px; height: 268px; object-fit: contain; border-radius: 18px;
+    filter: drop-shadow(0 0 22px rgba(120, 224, 143, 0.35));
+    animation: logoFloat 2.8s ease-in-out infinite;
+  }
+  @keyframes logoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .start-fallback-title {
+    display: none; font-size: 38px; font-weight: 900; color: #78e08f; letter-spacing: 2px;
+    text-shadow: 0 4px 0 #14452f, 0 0 24px rgba(120, 224, 143, 0.45);
+    padding: 18px 30px; border: 4px solid #f6b93b; border-radius: 14px; background: #1e2235;
+  }
+  .load-wrap { width: 320px; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .load-bar {
+    width: 100%; height: 16px; background: #0f172a; border: 2.5px solid #8c6239; border-radius: 8px;
+    overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+  }
+  #load-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #4ade80, #38bdf8);
+    transition: width 0.15s ease;
+  }
+  #load-status { font-size: 12px; font-weight: 800; color: #cbd5e1; letter-spacing: 0.4px; }
+  #start-game-btn {
+    padding: 13px 44px; font-size: 17px; letter-spacing: 1px;
+    background: #78e08f; color: #14452f; border-color: #1e6b34;
+    box-shadow: inset 0 2px 0 #bbf7d0, 0 4px 0 #1e6b34, 0 0 22px rgba(120, 224, 143, 0.4);
+    display: none;
+  }
+  #start-game-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-2px); }
+  .start-sub { font-size: 11.5px; font-weight: 700; color: #94a3b8; }
+
   #intro-modal { position: absolute; inset: 0; background: rgba(24, 18, 42, 0.86); display: none; align-items: center; justify-content: center; z-index: 40; }
   .intro-card { width: 560px; padding: 22px 26px; display: flex; flex-direction: column; gap: 14px; }
   .intro-card h2 { font-size: 20px; color: #5c3a21; text-align: center; }
@@ -190,6 +230,17 @@
 <div id="game-wrap">
   <canvas id="game" width="900" height="560"></canvas>
   <div id="toast">📩 Пришла новая заявка!</div>
+
+  <div id="start-screen">
+    <img id="start-logo-img" class="start-logo" src="logo.png" alt="Haunt Control">
+    <div id="start-fallback-title" class="start-fallback-title">⚡ HAUNT CONTROL</div>
+    <div class="load-wrap" id="load-wrap">
+      <div class="load-bar"><div id="load-fill"></div></div>
+      <div id="load-status">Загрузка аудио и ресурсов... 0%</div>
+    </div>
+    <button id="start-game-btn" class="gba-btn">▶ СТАРТ</button>
+    <div class="start-sub" id="start-sub">Нажми «СТАРТ» — включится музыка и звуки</div>
+  </div>
 
   <div id="intro-modal">
     <div class="intro-card gba-box">
@@ -325,7 +376,8 @@ const brandNameEl=$('brand-name'), laptopOwnerEl=$('laptop-owner'), cashEl=$('ca
   rentBadge=$('rent-badge'), relocateBtn=$('relocate-btn'), relocateModal=$('relocate-modal'),
   relocTitleEl=$('reloc-title'), relocRentDesc=$('reloc-rent-desc'), relocBuyDesc=$('reloc-buy-desc'),
   relocRentBtn=$('reloc-rent-btn'), relocBuyBtn=$('reloc-buy-btn'), relocCancelBtn=$('reloc-cancel-btn'),
-  photosHud=$('photos-hud'), photosValEl=$('photos-val'), magBadge=$('mag-badge'), magPanel=$('mag-panel'), muteBtn=$('mute-btn');
+  photosHud=$('photos-hud'), photosValEl=$('photos-val'), magBadge=$('mag-badge'), magPanel=$('mag-panel'), muteBtn=$('mute-btn'),
+  startScreen=$('start-screen'), startLogoImg=$('start-logo-img'), startFallbackTitle=$('start-fallback-title'), loadWrap=$('load-wrap'), loadFill=$('load-fill'), loadStatus=$('load-status'), startGameBtn=$('start-game-btn'), startSub=$('start-sub');
 
 let keys = {};
 const mouse = { x: W/2 + 100, y: H/2, down: false };
@@ -334,6 +386,7 @@ window.addEventListener('keydown', e => {
   if (document.activeElement === playerNameInput) return;
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
   keys[e.code] = true;
+  if (state === 'TITLE') { if ((e.code === 'Enter' || e.code === 'Space') && startReady) startGameFromTitle(); return; }
   if (state === 'ACTIVITY') {
     if (e.code === 'Escape') { closeActivity(); return; }
     if (activityType === 'TETRIS') handleTetrisKey(e.code);
@@ -413,15 +466,13 @@ function toggleMusicMute() {
 }
 muteBtn.addEventListener('click', toggleMusicMute);
 function unlockAudioOnce() {
-  if (musicState.unlocked) return;
+  if (state === 'TITLE' || musicState.unlocked) return;
   musicState.unlocked = true;
   if (!musicState.muted) {
     if (!musicState.playlist) setMusicScene((state === 'PLAYING' || state === 'CHASE') ? 'hunt' : 'office');
     else if (musicState.audio.paused) musicState.audio.play().catch(() => {});
   }
 }
-window.addEventListener('pointerdown', unlockAudioOnce, { once: true });
-window.addEventListener('keydown', unlockAudioOnce, { once: true });
 // --- ЗВУКОВЫЕ ЭФФЕКТЫ (SFX) ---
 const SFX_FILES = {
   coffee: 'coffe_drinking.mp3',
@@ -440,10 +491,12 @@ const SFX_FILES = {
   slicerGood: 'good_food.wav',
   slicerBomb: 'bomb.wav'
 };
+const sfxCache = {};
 function playSfx(key, vol = 0.65) {
   if (musicState.muted || !SFX_FILES[key]) return;
   try {
-    const a = new Audio(SFX_FILES[key]);
+    const base = sfxCache[key];
+    const a = base ? base.cloneNode() : new Audio(SFX_FILES[key]);
     a.volume = vol;
     a.play().catch(() => {});
   } catch (e) {}
@@ -1783,7 +1836,7 @@ function updateChase(dt){
 
 let uiRefreshAcc = 0;
 function update(dt) {
-  if (state === 'INTRO') return;
+  if (state === 'TITLE' || state === 'INTRO') return;
 
   // КОЛЛЕГИ РАБОТАЮТ ВСЕГДА (ДАЖЕ ВО ВРЕМЯ ТВОЕГО ПЕРЕРЫВА!)
   for (let i = agents.length - 1; i >= 0; i--) {
@@ -2299,7 +2352,7 @@ function draw() {
     else { actx.fillStyle = '#1e1b2e'; actx.fillRect(0, 0, AW, AH); }
     return;
   }
-  if (state === 'INTRO' || state === 'OFFICE_WALK') { drawOffice(); return; }
+  if (state === 'TITLE' || state === 'INTRO' || state === 'OFFICE_WALK') { drawOffice(); return; }
   if (state === 'CHASE') { drawChase(); return; }
   if (state === 'LAPTOP') return;
 
@@ -2351,7 +2404,74 @@ function draw() {
 loadGame(); cashEl.textContent=cash; ratingEl.textContent=rating.toFixed(1);
 if(isOfficeComplete())refillCandidates();
 inbox.push(generateEmail('normal')); inbox.push(generateEmail('normal')); selectedEmailId=inbox[0].id;
-if(!playerName||!tutorialDone){ state='INTRO'; introModal.style.display='flex'; playerNameInput.focus(); } else enterOffice();
+state = 'TITLE';
+
+// Автоподбор логотипа: logo.png -> logo.jpg -> logo.jpeg -> текстовый фолбэк
+let logoFallbackStep = 0;
+startLogoImg.addEventListener('error', () => {
+  if (logoFallbackStep === 0) { logoFallbackStep = 1; startLogoImg.src = 'logo.jpg'; }
+  else if (logoFallbackStep === 1) { logoFallbackStep = 2; startLogoImg.src = 'logo.jpeg'; }
+  else { startLogoImg.style.display = 'none'; startFallbackTitle.style.display = 'block'; }
+});
+
+let startReady = false;
+function finishPreload() {
+  if (startReady) return;
+  startReady = true;
+  loadFill.style.width = '100%';
+  loadStatus.textContent = 'Готово!';
+  setTimeout(() => {
+    loadWrap.style.display = 'none';
+    startGameBtn.textContent = (playerName && tutorialDone) ? `▶ ПРОДОЛЖИТЬ (${playerName})` : '▶ СТАРТ';
+    startGameBtn.style.display = 'inline-block';
+  }, 220);
+}
+
+// Предзагрузка музыки и звуков
+const allAudioToLoad = [
+  ...MUSIC_PLAYLISTS.office.map(src => ({ type: 'bgm', src })),
+  ...MUSIC_PLAYLISTS.hunt.map(src => ({ type: 'bgm', src })),
+  ...Object.entries(SFX_FILES).map(([key, src]) => ({ type: 'sfx', key, src }))
+];
+let loadedAudioCount = 0;
+const totalAudioCount = allAudioToLoad.length || 1;
+function markOneLoaded() {
+  loadedAudioCount++;
+  const pct = Math.min(100, Math.round((loadedAudioCount / totalAudioCount) * 100));
+  loadFill.style.width = pct + '%';
+  loadStatus.textContent = `Загрузка звуков... ${pct}%`;
+  if (loadedAudioCount >= totalAudioCount) finishPreload();
+}
+for (const item of allAudioToLoad) {
+  const a = new Audio();
+  a.preload = 'auto';
+  let done = false;
+  const onDone = () => { if (done) return; done = true; markOneLoaded(); };
+  a.addEventListener('canplaythrough', onDone, { once: true });
+  a.addEventListener('loadeddata', onDone, { once: true });
+  a.addEventListener('error', onDone, { once: true });
+  a.src = item.src;
+  a.load();
+  if (item.type === 'sfx') sfxCache[item.key] = a;
+}
+// Страховка, чтобы полоса загрузки никогда не зависла (макс. 1.5 сек)
+setTimeout(finishPreload, 1500);
+
+function startGameFromTitle() {
+  if (state !== 'TITLE') return;
+  musicState.unlocked = true;
+  startScreen.classList.add('hiding');
+  setTimeout(() => { startScreen.style.display = 'none'; }, 360);
+  if (!playerName || !tutorialDone) {
+    state = 'INTRO';
+    introModal.style.display = 'flex';
+    playerNameInput.focus();
+    setMusicScene('office');
+  } else {
+    enterOffice();
+  }
+}
+startGameBtn.addEventListener('click', startGameFromTitle);
 
 let lastTime=performance.now();
 function loop(now){ const dt=Math.min(0.05,(now-lastTime)/1000); lastTime=now; update(dt); draw(); requestAnimationFrame(loop); }
