@@ -22,65 +22,18 @@
     transform-origin: center center;
     will-change: transform;
   }
-  @media (max-width: 760px) and (orientation: portrait) {
-    body.touch-mode {
-      background: #161926;
-    }
-    body.touch-mode #yt-stage {
-      width: 100vw;
-      height: 100dvh;
-      transform: none !important;
-      justify-content: flex-start;
-      padding: 6px;
-      gap: 6px;
-    }
-    body.touch-mode #hud {
-      width: 100%;
-      margin-bottom: 0;
-      padding: 5px 7px;
-    }
-    body.touch-mode .hud-row-top {
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-    body.touch-mode .stats {
-      flex-wrap: wrap;
-      gap: 3px;
-    }
-    body.touch-mode .hud-right {
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-    body.touch-mode #game-wrap {
-      width: 100%;
-      flex: 1 1 auto;
-      height: auto;
-      min-height: 0;
-    }
-    body.touch-mode #game {
-      width: 100% !important;
-      height: 100% !important;
-      object-fit: contain;
-    }
-    body.touch-mode .joy-zone {
-      width: 112px;
-      height: 112px;
-      bottom: 14px;
-    }
-    body.touch-mode #joy-move-zone { left: 12px; }
-    body.touch-mode #joy-aim-zone { right: 12px; }
-    body.touch-mode .touch-actions {
-      right: 12px;
-      bottom: 136px;
-      flex-wrap: wrap;
-      max-width: 240px;
-      justify-content: flex-end;
-    }
-    body.touch-mode .touch-act-btn {
-      min-width: 48px;
-      height: 46px;
-      font-size: 10.5px;
-    }
+  body.forced-landscape {
+    background: #161926;
+  }
+  body.forced-landscape #yt-stage {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 914px;
+    height: 642px;
+    justify-content: center;
+    padding: 0;
+    gap: 0;
   }
   .gba-box { background: #fdf6e3; border: 3px solid #5c3a21; border-radius: 10px; box-shadow: inset 0 0 0 2px #fffbf0, 0 5px 0 #3b2313; }
   .gba-btn {
@@ -5002,7 +4955,7 @@ function startGameFromTitle() {
     enterOffice();
   }
 }
-startGameBtn.addEventListener('click', startGameFromTitle);
+startGameBtn.addEventListener('click', () => { tryLockLandscapeOrientation(); startGameFromTitle(); });
 
 
 function applyStaticTranslations() {
@@ -5108,18 +5061,36 @@ document.querySelectorAll('.lang-pill').forEach(btn => {
 const ytStage = $('yt-stage');
 const touchInput = { moveActive: false, mx: 0, my: 0, aimActive: false };
 
+function tryLockLandscapeOrientation() {
+  try {
+    if (screen.orientation && typeof screen.orientation.lock === 'function') {
+      screen.orientation.lock('landscape').catch(() => {});
+    }
+  } catch (_) {}
+}
+
 function fitStageToViewport() {
   if (!ytStage) return;
   const vw = window.innerWidth || document.documentElement.clientWidth || 914;
-  const vh = window.innerHeight || document.documentElement.clientHeight || 665;
-  const isPortraitPhone = document.body.classList.contains('touch-mode') && vw <= 760 && vh > vw;
-  if (isPortraitPhone) {
-    ytStage.style.transform = '';
-    return;
+  const vh = window.innerHeight || document.documentElement.clientHeight || 642;
+  const isTouch = document.body.classList.contains('touch-mode') || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  const needRotate = isTouch && vh > vw;
+  const baseW = 914;
+  const baseH = 642;
+  if (needRotate) {
+    document.body.classList.add('forced-landscape');
+    const scale = Math.min(vh / baseW, vw / baseH);
+    ytStage.style.transform = `translate(-50%, -50%) rotate(90deg) scale(${Math.max(0.25, scale).toFixed(4)})`;
+  } else {
+    document.body.classList.remove('forced-landscape');
+    ytStage.style.position = '';
+    ytStage.style.left = '';
+    ytStage.style.top = '';
+    ytStage.style.width = baseW + 'px';
+    ytStage.style.height = '';
+    const scale = Math.min(vw / baseW, vh / baseH);
+    ytStage.style.transform = `scale(${Math.max(0.25, scale).toFixed(4)})`;
   }
-  const stageH = ytStage.offsetHeight || 665;
-  const scale = Math.min(vw / 914, vh / stageH);
-  ytStage.style.transform = `scale(${Math.max(0.25, scale).toFixed(4)})`;
 }
 window.addEventListener('resize', fitStageToViewport);
 window.addEventListener('orientationchange', () => setTimeout(fitStageToViewport, 80));
