@@ -265,41 +265,46 @@
   body.touch-mode #mobile-ui { display: block; }
   body.touch-mode #controls-hint { display: none; }
   .joy-zone {
-    position: absolute; bottom: 18px; width: 132px; height: 132px; border-radius: 50%;
-    background: rgba(15, 23, 42, 0.34); border: 2.5px solid rgba(253, 246, 227, 0.55);
+    position: absolute; bottom: 20px; width: 126px; height: 126px; border-radius: 50%;
+    background: rgba(15, 23, 42, 0.36); border: 2.5px solid rgba(253, 246, 227, 0.6);
     pointer-events: auto; touch-action: none; display: none; align-items: center; justify-content: center;
   }
   #joy-move-zone { left: 18px; }
-  #joy-aim-zone { right: 18px; }
   .joy-knob {
-    width: 52px; height: 52px; border-radius: 50%;
-    background: rgba(246, 185, 59, 0.85); border: 2.5px solid #5c3a21;
+    width: 50px; height: 50px; border-radius: 50%;
+    background: rgba(246, 185, 59, 0.88); border: 2.5px solid #5c3a21;
     box-shadow: 0 3px 0 #3b2313; pointer-events: none;
     transform: translate(0px, 0px);
-  }
-  #joy-aim-zone .joy-knob {
-    background: rgba(56, 189, 248, 0.85);
   }
   .joy-label {
     position: absolute; top: -18px; font-size: 10px; font-weight: 900; color: #fde68a;
     text-shadow: 0 1px 2px #0f172a; letter-spacing: 0.5px; pointer-events: none;
   }
   .touch-actions {
-    position: absolute; right: 164px; bottom: 20px; display: none; gap: 8px; align-items: flex-end; pointer-events: auto;
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    display: none; flex-direction: column; gap: 6px; max-height: 92%; overflow-y: auto;
+    pointer-events: auto; touch-action: pan-y;
   }
   .touch-act-btn {
-    min-width: 56px; height: 56px; padding: 4px 8px; border-radius: 12px;
-    background: rgba(253, 246, 227, 0.92); color: #3e2723; border: 2.5px solid #5c3a21;
-    box-shadow: 0 3px 0 #3b2313; font-family: inherit; font-weight: 900; font-size: 12px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-    touch-action: none; cursor: pointer;
+    min-width: 96px; height: 34px; padding: 0 10px; border-radius: 9px;
+    background: rgba(253, 246, 227, 0.94); color: #3e2723; border: 2px solid #5c3a21;
+    box-shadow: 0 2px 0 #3b2313; font-family: inherit; font-weight: 900; font-size: 11px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    touch-action: none; cursor: pointer; white-space: nowrap;
   }
   .touch-act-btn:active, .touch-act-btn.pressed {
-    transform: translateY(2px); box-shadow: 0 1px 0 #3b2313; background: #fde68a;
+    transform: translateY(1px); box-shadow: 0 1px 0 #3b2313; background: #fde68a;
   }
-  .touch-act-btn.primary { background: #78e08f; border-color: #1e6b34; color: #14452f; }
-  .touch-act-btn.warn { background: #fca5a5; border-color: #991b1b; color: #7f1d1d; }
-  .touch-act-btn.photo { background: #fbcfe8; border-color: #be185d; color: #831843; }
+  .touch-act-btn.catch-btn { background: #38bdf8; border-color: #0369a1; color: #082f49; }
+  .touch-act-btn.catch-btn.active-beam { background: #4ade80; border-color: #15803d; color: #052e16; }
+  .touch-act-btn.cat-btn { background: #fed7aa; border-color: #c2410c; color: #7c2d12; }
+  .touch-act-btn.laser-btn { background: #fecaca; border-color: #b91c1c; color: #7f1d1d; }
+  .touch-act-btn.water-btn { background: #bae6fd; border-color: #0284c7; color: #0c4a6e; }
+  .touch-act-btn.console-btn { background: #e9d5ff; border-color: #7e22ce; color: #4c1d95; }
+  .touch-act-btn.clean-btn { background: #fef08a; border-color: #a16207; color: #713f12; }
+  .touch-act-btn.slime-btn { background: #bbf7d0; border-color: #15803d; color: #14532d; }
+  .touch-act-btn.open-btn { background: #fde68a; border-color: #b45309; color: #78350f; }
+  .touch-act-btn.coffee-btn { background: #fdba74; border-color: #9a3412; color: #431407; }
   #act-touch-pad {
     position: absolute; inset: 42px 10px 30px 10px; pointer-events: none; display: none; z-index: 6;
   }
@@ -370,16 +375,15 @@
       <div class="joy-knob" id="joy-move-knob"></div>
     </div>
     <div class="touch-actions" id="touch-actions">
-      <button class="touch-act-btn primary" id="tbtn-e"><span style="font-size:17px;">✋</span><span>[E]</span></button>
-      <button class="touch-act-btn" id="tbtn-f"><span style="font-size:17px;">🐈</span><span>[F]</span></button>
-      <button class="touch-act-btn" id="tbtn-l"><span style="font-size:17px;">🔴</span><span>[L]</span></button>
-      <button class="touch-act-btn" id="tbtn-dash"><span style="font-size:17px;">⚡</span><span id="tbtn-dash-lbl">РЫВОК</span></button>
-      <button class="touch-act-btn warn" id="tbtn-bulb" style="display:none;"><span style="font-size:17px;">💡</span><span>[R]</span></button>
-      <button class="touch-act-btn photo" id="tbtn-photo" style="display:none;"><span style="font-size:17px;">📸</span><span>[C]</span></button>
-    </div>
-    <div class="joy-zone" id="joy-aim-zone">
-      <div class="joy-label" id="joy-aim-lbl">ЛУЧ</div>
-      <div class="joy-knob" id="joy-aim-knob"></div>
+      <button class="touch-act-btn catch-btn" id="tbtn-catch">⚡ ЛОВИТЬ</button>
+      <button class="touch-act-btn cat-btn" id="tbtn-pet">🐈 ПОГЛАДИТЬ</button>
+      <button class="touch-act-btn laser-btn" id="tbtn-laser">🔴 ЛАЗЕР</button>
+      <button class="touch-act-btn water-btn" id="tbtn-water">🚿 ПОЛИТЬ</button>
+      <button class="touch-act-btn console-btn" id="tbtn-console">🎮 ПРИСТАВКА</button>
+      <button class="touch-act-btn clean-btn" id="tbtn-clean">🧹 УБРАТЬ</button>
+      <button class="touch-act-btn slime-btn" id="tbtn-slime">🧪 СЛИЗНИ</button>
+      <button class="touch-act-btn open-btn" id="tbtn-open">💻 ОТКРЫТЬ</button>
+      <button class="touch-act-btn coffee-btn" id="tbtn-coffee">☕ КОФЕ</button>
     </div>
   </div>
   <div id="toast">📩 Пришла новая заявка!</div>
@@ -5112,19 +5116,16 @@ window.addEventListener('touchstart', () => {
   }
 }, { once: true, passive: true });
 
-// Виртуальные джойстики (левый — ход/руль, правый — прицел + огонь)
+// Левый виртуальный стик движения + правые кнопки действий (без правого стика)
+let mobileCatchToggle = false;
 function setupVirtualJoysticks() {
   const moveZone = $('joy-move-zone'), moveKnob = $('joy-move-knob');
-  const aimZone = $('joy-aim-zone'), aimKnob = $('joy-aim-knob');
-  let moveId = null, aimId = null;
-  const maxR = 42;
+  let moveId = null;
+  const maxR = 40;
 
-  function updateStick(zone, knob, clientX, clientY, isAim) {
-    const r = zone.getBoundingClientRect();
+  function updateMoveStick(clientX, clientY) {
+    const r = moveZone.getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    let dx = (clientX - cx) / (r.width / 914 || 1);
-    let dy = (clientY - cy) / (r.height / 914 || 1);
-    // Нормализуем относительно видимого радиуса зоны
     const rx = (clientX - cx) / (r.width / 2);
     const ry = (clientY - cy) / (r.height / 2);
     const dist = Math.hypot(rx, ry);
@@ -5132,21 +5133,18 @@ function setupVirtualJoysticks() {
     const ang = Math.atan2(ry, rx);
     const nx = dist > 0.01 ? Math.cos(ang) * clamped : 0;
     const ny = dist > 0.01 ? Math.sin(ang) * clamped : 0;
-    knob.style.transform = `translate(${(nx * maxR).toFixed(1)}px, ${(ny * maxR).toFixed(1)}px)`;
-    if (isAim) {
-      touchInput.aimActive = true;
+    moveKnob.style.transform = `translate(${(nx * maxR).toFixed(1)}px, ${(ny * maxR).toFixed(1)}px)`;
+    touchInput.moveActive = true;
+    touchInput.mx = nx;
+    touchInput.my = ny;
+    if (dist > 0.1) {
       if (state === 'CHASE') {
-        mouse.x = chase.car.x + Math.cos(ang) * 260;
-        mouse.y = chase.car.y + Math.sin(ang) * 260;
+        mouse.x = chase.car.x + Math.cos(ang) * 240;
+        mouse.y = chase.car.y + Math.sin(ang) * 240;
       } else {
-        mouse.x = W / 2 + Math.cos(ang) * 220;
-        mouse.y = H / 2 + Math.sin(ang) * 220;
+        mouse.x = W / 2 + Math.cos(ang) * 200;
+        mouse.y = H / 2 + Math.sin(ang) * 200;
       }
-      mouse.down = dist > 0.14;
-    } else {
-      touchInput.moveActive = true;
-      touchInput.mx = nx;
-      touchInput.my = ny;
     }
   }
 
@@ -5154,20 +5152,12 @@ function setupVirtualJoysticks() {
     e.preventDefault();
     const t0 = e.changedTouches[0];
     moveId = t0.identifier;
-    updateStick(moveZone, moveKnob, t0.clientX, t0.clientY, false);
-  }, { passive: false });
-
-  aimZone.addEventListener('touchstart', e => {
-    e.preventDefault();
-    const t0 = e.changedTouches[0];
-    aimId = t0.identifier;
-    updateStick(aimZone, aimKnob, t0.clientX, t0.clientY, true);
+    updateMoveStick(t0.clientX, t0.clientY);
   }, { passive: false });
 
   window.addEventListener('touchmove', e => {
     for (const t0 of e.changedTouches) {
-      if (t0.identifier === moveId) { e.preventDefault(); updateStick(moveZone, moveKnob, t0.clientX, t0.clientY, false); }
-      else if (t0.identifier === aimId) { e.preventDefault(); updateStick(aimZone, aimKnob, t0.clientX, t0.clientY, true); }
+      if (t0.identifier === moveId) { e.preventDefault(); updateMoveStick(t0.clientX, t0.clientY); }
     }
   }, { passive: false });
 
@@ -5176,57 +5166,62 @@ function setupVirtualJoysticks() {
       if (t0.identifier === moveId) {
         moveId = null; touchInput.moveActive = false; touchInput.mx = 0; touchInput.my = 0;
         moveKnob.style.transform = 'translate(0px, 0px)';
-      } else if (t0.identifier === aimId) {
-        aimId = null; touchInput.aimActive = false; mouse.down = false;
-        aimKnob.style.transform = 'translate(0px, 0px)';
       }
     }
   }
   window.addEventListener('touchend', endTouch);
   window.addEventListener('touchcancel', endTouch);
 
-  // Тап по самому холсту в офисе или погоне направляет взгляд / стреляет
+  // Тап/ведение по холсту направляет прицел на цель/точку
   canvas.addEventListener('touchstart', e => {
     if (!e.touches.length) return;
     e.preventDefault();
-    const t0 = e.touches[0];
-    updateCanvasPointer(t0.clientX, t0.clientY);
-    if (state === 'PLAYING' || state === 'CHASE') mouse.down = true;
+    updateCanvasPointer(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: false });
   canvas.addEventListener('touchmove', e => {
     if (!e.touches.length) return;
     e.preventDefault();
-    const t0 = e.touches[0];
-    updateCanvasPointer(t0.clientX, t0.clientY);
+    updateCanvasPointer(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: false });
-  canvas.addEventListener('touchend', () => {
-    if (!touchInput.aimActive) mouse.down = false;
-  });
 
-  // Экранные кнопки действий
   const bindTap = (id, fn) => {
     const el = $(id);
     if (!el) return;
     el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(); }, { passive: false });
     el.addEventListener('click', e => { e.preventDefault(); fn(); });
   };
-  bindTap('tbtn-e', () => { if (state === 'OFFICE_WALK') handleOfficeInteract(); else if (state === 'PLAYING') handleHuntInteract(); });
-  bindTap('tbtn-f', () => { if (state === 'OFFICE_WALK') handlePetCat(); });
-  bindTap('tbtn-l', () => { if (state === 'OFFICE_WALK') toggleLaser(); });
-  bindTap('tbtn-bulb', () => { if (state === 'PLAYING') startBulbReplace(); });
-  bindTap('tbtn-photo', () => { if (state === 'PLAYING') takePhoto(); });
-  bindTap('tbtn-dash', () => {
-    if (state === 'PLAYING' && player.dashCd <= 0 && player.dashTimer <= 0) {
-      const c = Math.cos(player.angle), s = Math.sin(player.angle);
-      const dl = Math.hypot(touchInput.mx, touchInput.my);
-      const dx = dl > 0.1 ? touchInput.mx / dl : c;
-      const dy = dl > 0.1 ? touchInput.my / dl : s;
-      playSfx('dash', 0.65);
-      player.dashTimer = 0.16; player.dashCd = 1.05;
-      player.dashVx = dx * 650; player.dashVy = dy * 650;
-      spawnParticles(player.x, player.y, '#f6b93b', 10);
+
+  // ЛОВИТЬ — включает/выключает луч ловли на выезде или погоне
+  bindTap('tbtn-catch', () => {
+    if (state === 'PLAYING' || state === 'CHASE') {
+      mobileCatchToggle = !mobileCatchToggle;
+      mouse.down = mobileCatchToggle;
+      const btn = $('tbtn-catch');
+      if (btn) btn.classList.toggle('active-beam', mobileCatchToggle);
     }
   });
+  // ПОГЛАДИТЬ — гладит кота в офисе
+  bindTap('tbtn-pet', () => { if (state === 'OFFICE_WALK') handlePetCat(); });
+  // ЛАЗЕР — включает/выключает лазер для кота в офисе
+  bindTap('tbtn-laser', () => { if (state === 'OFFICE_WALK') toggleLaser(); });
+  // ПОЛИТЬ — поливает растения в офисе (или меняет лампу на выезде, если разбита)
+  bindTap('tbtn-water', () => {
+    if (state === 'OFFICE_WALK') handleOfficeInteract();
+    else if (state === 'PLAYING' && player.bulbBroken) startBulbReplace();
+  });
+  // ПРИСТАВКА — открывает ретро-приставку в офисе
+  bindTap('tbtn-console', () => { if (state === 'OFFICE_WALK') openActivity('CONSOLE_MENU'); });
+  // УБРАТЬ — убирает лужицы/черепки в офисе или обыскивает мебель на выезде
+  bindTap('tbtn-clean', () => {
+    if (state === 'OFFICE_WALK') handleOfficeInteract();
+    else if (state === 'PLAYING') handleHuntInteract();
+  });
+  // СЛИЗНИ — открывает террариум со слизнями в офисе
+  bindTap('tbtn-slime', () => { if (state === 'OFFICE_WALK') openActivity('TERRARIUM'); });
+  // ОТКРЫТЬ — открывает ноутбук заявок/магазина в офисе
+  bindTap('tbtn-open', () => { if (state === 'OFFICE_WALK') openLaptop('mail'); });
+  // КОФЕ — пьёт кофе в офисе
+  bindTap('tbtn-coffee', () => { if (state === 'OFFICE_WALK') handleOfficeInteract(); });
 
   // D-pad и кнопка действия для мини-игр на ретро-приставке
   document.querySelectorAll('.act-pad-btn').forEach(btn => {
@@ -5250,21 +5245,28 @@ function setupVirtualJoysticks() {
 
 function updateMobileControlsUI() {
   if (!document.body.classList.contains('touch-mode')) return;
-  const moveZone = $('joy-move-zone'), aimZone = $('joy-aim-zone'), actions = $('touch-actions');
+  const moveZone = $('joy-move-zone'), actions = $('touch-actions');
   const inWorld = (state === 'OFFICE_WALK' || state === 'PLAYING' || state === 'CHASE');
+  if (state !== 'PLAYING' && state !== 'CHASE') {
+    mobileCatchToggle = false;
+    mouse.down = false;
+  }
   moveZone.style.display = inWorld ? 'flex' : 'none';
-  aimZone.style.display = inWorld ? 'flex' : 'none';
   actions.style.display = inWorld ? 'flex' : 'none';
   if (inWorld) {
     $('joy-move-lbl').textContent = state === 'CHASE' ? t('joySteer') : t('joyMove');
-    $('joy-aim-lbl').textContent = state === 'CHASE' ? t('joyTurret') : t('joyAim');
-    $('tbtn-dash-lbl').textContent = t('touchDash');
-    $('tbtn-e').style.display = (state === 'OFFICE_WALK' || state === 'PLAYING') ? 'flex' : 'none';
-    $('tbtn-f').style.display = (state === 'OFFICE_WALK' && ownedDecor.cat) ? 'flex' : 'none';
-    $('tbtn-l').style.display = (state === 'OFFICE_WALK' && ownedDecor.cat) ? 'flex' : 'none';
-    $('tbtn-dash').style.display = (state === 'PLAYING') ? 'flex' : 'none';
-    $('tbtn-bulb').style.display = (state === 'PLAYING' && player.bulbBroken) ? 'flex' : 'none';
-    $('tbtn-photo').style.display = (state === 'PLAYING' && isAdsDeptUnlocked()) ? 'flex' : 'none';
+    const isHuntOrChase = (state === 'PLAYING' || state === 'CHASE');
+    const isOffice = (state === 'OFFICE_WALK');
+    $('tbtn-catch').style.display = isHuntOrChase ? 'flex' : 'none';
+    $('tbtn-catch').classList.toggle('active-beam', mobileCatchToggle && isHuntOrChase);
+    $('tbtn-pet').style.display = isOffice ? 'flex' : 'none';
+    $('tbtn-laser').style.display = isOffice ? 'flex' : 'none';
+    $('tbtn-water').style.display = (isOffice || (state === 'PLAYING' && player.bulbBroken)) ? 'flex' : 'none';
+    $('tbtn-console').style.display = isOffice ? 'flex' : 'none';
+    $('tbtn-clean').style.display = (isOffice || state === 'PLAYING') ? 'flex' : 'none';
+    $('tbtn-slime').style.display = isOffice ? 'flex' : 'none';
+    $('tbtn-open').style.display = isOffice ? 'flex' : 'none';
+    $('tbtn-coffee').style.display = isOffice ? 'flex' : 'none';
   }
   const actPad = $('act-touch-pad');
   if (actPad) {
