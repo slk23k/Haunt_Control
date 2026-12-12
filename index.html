@@ -416,15 +416,29 @@ function showToast(msg) { toastEl.textContent = msg; toastEl.classList.add('show
 // --- МУЗЫКАЛЬНЫЙ ПЛЕЕР (ЧЕРЕДОВАНИЕ ТРЕКОВ) ---
 const MUSIC_PLAYLISTS = {
   office: ['office_final.mp3', 'office_final_2.mp3'],
-  hunt: ['simple_order.mp3', 'simple_order_2.mp3', 'simple_order_3.mp3']
+  hunt: ['simple_order.mp3', 'simple_order_2.mp3', 'simple_order_3.mp3'],
+  emergency: ['emergency.mp3'],
+  chase: ['chase.mp3'],
+  boss: ['boss.mp3'],
+  arcade: ['arcade.mp3']
 };
 const musicState = {
   playlist: null,
-  idx: { office: 0, hunt: 0 },
+  idx: { office: 0, hunt: 0, emergency: 0, chase: 0, boss: 0, arcade: 0 },
   audio: new Audio(),
   muted: false,
   unlocked: false
 };
+function getDesiredMusicScene() {
+  if (state === 'CHASE') return 'chase';
+  if (state === 'ACTIVITY') return 'arcade';
+  if (state === 'PLAYING' && currentOrder) {
+    if (currentOrder.isCityBoss) return 'boss';
+    if (currentOrder.isEmergency || currentOrder.isFallen || (currentLayout && currentLayout.hasFire)) return 'emergency';
+    return 'hunt';
+  }
+  return 'office';
+}
 musicState.audio.volume = 0.45;
 musicState.audio.addEventListener('ended', () => {
   if (!musicState.playlist || musicState.muted) return;
@@ -460,7 +474,7 @@ function toggleMusicMute() {
     musicState.audio.pause();
   } else {
     musicState.unlocked = true;
-    if (!musicState.playlist) setMusicScene((state === 'PLAYING' || state === 'CHASE') ? 'hunt' : 'office');
+    if (!musicState.playlist) setMusicScene(getDesiredMusicScene());
     else musicState.audio.play().catch(() => {});
   }
 }
@@ -469,7 +483,7 @@ function unlockAudioOnce() {
   if (state === 'TITLE' || musicState.unlocked) return;
   musicState.unlocked = true;
   if (!musicState.muted) {
-    if (!musicState.playlist) setMusicScene((state === 'PLAYING' || state === 'CHASE') ? 'hunt' : 'office');
+    if (!musicState.playlist) setMusicScene(getDesiredMusicScene());
     else if (musicState.audio.paused) musicState.audio.play().catch(() => {});
   }
 }
@@ -526,6 +540,7 @@ const actMouse = { x: AW / 2, y: AH / 2, down: false };
 function openActivity(type) {
   state = 'ACTIVITY'; activityType = type; keys = {}; mouse.down = false; actMouse.down = false; laserMode = false;
   activityModal.style.display = 'flex'; consoleMenu.style.display = type === 'CONSOLE_MENU' ? 'grid' : 'none'; actScoreEl.textContent = '';
+  setMusicScene('arcade');
   if (type === 'TERRARIUM') { actTitleEl.textContent = '🧪 ЭКТО-ТЕРРАРИУМ (МИНИ-СЛИЗНИ)'; actHintEl.textContent = 'Кликай по террариуму, чтобы бросить печеньку, или тыкай в слизней!'; initTerrarium(); }
   else if (type === 'CONSOLE_MENU') { actTitleEl.textContent = '🎮 РЕТРО-ПРИСТАВКА 16-BIT'; actHintEl.textContent = 'Выбери игру, чтобы перевести дух!'; }
   else if (type === 'TANKS') { actTitleEl.textContent = '🔫 БРОНЕ-АРЕНА'; actHintEl.textContent = 'WASD — движение | Пробел / ЛКМ — выстрел'; initTanks(); }
@@ -535,7 +550,7 @@ function openActivity(type) {
   else if (type === 'CATCHER') { actTitleEl.textContent = '🍪 ЛОВЕЦ ПЕЧЕНЕК'; actHintEl.textContent = 'Мышь или A/D — двигай тарелку | Лови печеньки, избегай слизи!'; initCatcher(); }
   else if (type === 'SLICER') { actTitleEl.textContent = '⚔️ ЭКТО-СЛАЙСЕР'; actHintEl.textContent = 'Зажми ЛКМ и проводи по экто-шарам! Не задевай мины 💣!'; initSlicer(); }
 }
-function closeActivity() { activityModal.style.display = 'none'; activityType = null; actMouse.down = false; state = 'OFFICE_WALK'; }
+function closeActivity() { activityModal.style.display = 'none'; activityType = null; actMouse.down = false; state = 'OFFICE_WALK'; setMusicScene('office'); }
 closeActBtn.addEventListener('click', closeActivity);
 playTanksBtn.addEventListener('click', () => openActivity('TANKS'));
 playTetrisBtn.addEventListener('click', () => openActivity('TETRIS'));
@@ -1683,7 +1698,7 @@ function startChase(order) {
   chase.roadOffset=0; chase.car={x:W/2,y:H-110,w:40,h:68,angle:-Math.PI/2}; chase.boss={x:W/2,y:125,r:30,hp:380,maxHp:380,targetX:W/2,moveTimer:1,mineTimer:1.5,possessTimer:3.2,wobble:0};
   chase.traffic=[]; chase.mines=[]; chase.trafficTimer=0.8; chase.locked=false; particles=[]; floatingTexts=[];
   controlsHint.innerHTML='<span>WASD</span> — рулить (фиолетовые машины одержимы!) &nbsp;|&nbsp; <span>Мышь + ЛКМ</span> — турель';
-  setMusicScene('hunt');
+  setMusicScene('chase');
 }
 function updateHpUI() { if (currentOrder&&currentOrder.isTutorial) { hpHud.textContent='∞ ❤️'; return; } hpHud.textContent='❤️'.repeat(Math.max(0,player.hp))+'🖤'.repeat(Math.max(0,player.maxHp-player.hp)); }
 function rectsOverlap(a,b,pad=0){ return a.x-pad<b.x+b.w&&a.x+a.w+pad>b.x&&a.y-pad<b.y+b.h&&a.y+a.h+pad>b.y; }
@@ -1754,7 +1769,7 @@ function startOrder(order) {
   for (let i=0;i<(order.mimicCount||0);i++){ const p=getSafeGhostPos(rooms[ri++%rooms.length],22); ghosts.push({type:'mimic',disguised:true,x:p.x,y:p.y,vx:0,vy:0,w:46,h:40,pal:pals[i%4],r:20,hp:135,maxHp:135,reward:Math.round(200*mult),atkCd:0.8,lit:false,wobble:Math.random()*6}); }
   for (let i=0;i<(order.breakerCount||0);i++){ const p=getSafeGhostPos(rooms[ri++%rooms.length],16); ghosts.push({type:'breaker',x:p.x,y:p.y,vx:0,vy:0,r:15,hp:90,maxHp:90,reward:Math.round(170*mult),cd:2.5,lit:false,wobble:Math.random()*6}); }
   ghostsEl.textContent=ghosts.length;
-  setMusicScene('hunt');
+  setMusicScene(order.isCityBoss ? 'boss' : ((order.isEmergency || order.isFallen || currentLayout.hasFire) ? 'emergency' : 'hunt'));
 }
 backBtn.onclick = () => { coffeeBuff=false; coffeeBadge.style.display='none'; enterOffice(); };
 
@@ -2429,8 +2444,7 @@ function finishPreload() {
 
 // Предзагрузка музыки и звуков
 const allAudioToLoad = [
-  ...MUSIC_PLAYLISTS.office.map(src => ({ type: 'bgm', src })),
-  ...MUSIC_PLAYLISTS.hunt.map(src => ({ type: 'bgm', src })),
+  ...Object.values(MUSIC_PLAYLISTS).flat().map(src => ({ type: 'bgm', src })),
   ...Object.entries(SFX_FILES).map(([key, src]) => ({ type: 'sfx', key, src }))
 ];
 let loadedAudioCount = 0;
