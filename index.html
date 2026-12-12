@@ -22,6 +22,66 @@
     transform-origin: center center;
     will-change: transform;
   }
+  @media (max-width: 760px) and (orientation: portrait) {
+    body.touch-mode {
+      background: #161926;
+    }
+    body.touch-mode #yt-stage {
+      width: 100vw;
+      height: 100dvh;
+      transform: none !important;
+      justify-content: flex-start;
+      padding: 6px;
+      gap: 6px;
+    }
+    body.touch-mode #hud {
+      width: 100%;
+      margin-bottom: 0;
+      padding: 5px 7px;
+    }
+    body.touch-mode .hud-row-top {
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    body.touch-mode .stats {
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    body.touch-mode .hud-right {
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    body.touch-mode #game-wrap {
+      width: 100%;
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 0;
+    }
+    body.touch-mode #game {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain;
+    }
+    body.touch-mode .joy-zone {
+      width: 112px;
+      height: 112px;
+      bottom: 14px;
+    }
+    body.touch-mode #joy-move-zone { left: 12px; }
+    body.touch-mode #joy-aim-zone { right: 12px; }
+    body.touch-mode .touch-actions {
+      right: 12px;
+      bottom: 136px;
+      flex-wrap: wrap;
+      max-width: 240px;
+      justify-content: flex-end;
+    }
+    body.touch-mode .touch-act-btn {
+      min-width: 48px;
+      height: 46px;
+      font-size: 10.5px;
+    }
+  }
   .gba-box { background: #fdf6e3; border: 3px solid #5c3a21; border-radius: 10px; box-shadow: inset 0 0 0 2px #fffbf0, 0 5px 0 #3b2313; }
   .gba-btn {
     background: #f6b93b; color: #3e2723; font-family: inherit; font-weight: 800; border: 2.5px solid #5c3a21; border-radius: 7px;
@@ -1638,7 +1698,6 @@ if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D
 window.addEventListener('error', (ev) => {
   try {
     if (typeof startReady !== 'undefined' && !startReady && typeof finishPreload === 'function') finishPreload();
-    if (typeof showToast === 'function' && ev && ev.message) showToast('⚠️ ' + ev.message);
   } catch (_) {}
 });
 window.addEventListener('unhandledrejection', () => {
@@ -5053,6 +5112,11 @@ function fitStageToViewport() {
   if (!ytStage) return;
   const vw = window.innerWidth || document.documentElement.clientWidth || 914;
   const vh = window.innerHeight || document.documentElement.clientHeight || 665;
+  const isPortraitPhone = document.body.classList.contains('touch-mode') && vw <= 760 && vh > vw;
+  if (isPortraitPhone) {
+    ytStage.style.transform = '';
+    return;
+  }
   const stageH = ytStage.offsetHeight || 665;
   const scale = Math.min(vw / 914, vh / stageH);
   ytStage.style.transform = `scale(${Math.max(0.25, scale).toFixed(4)})`;
