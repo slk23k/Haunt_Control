@@ -38,6 +38,19 @@
   #coffee-badge { background: #fed7aa; color: #7c2d12; }
   #scratch-badge { background: #fecaca; color: #7f1d1d; }
   #rent-badge { background: #fde68a; color: #78350f; }
+  #salary-badge { background: #e0e7ff; color: #312e81; }
+  .fire-btn { padding: 4px 8px; font-size: 11px; background: #fee2e2; color: #991b1b; border-color: #b91c1c; box-shadow: 0 2px 0 #b91c1c; }
+  .bonus-btn { padding: 4px 7px; font-size: 10.5px; background: #fef3c7; color: #78350f; border-color: #b45309; box-shadow: 0 2px 0 #b45309; }
+  .gift-btn { padding: 4px 7px; font-size: 10.5px; background: #e0f2fe; color: #075985; border-color: #0369a1; box-shadow: 0 2px 0 #0369a1; }
+  .review-btn { padding: 4px 9px; font-size: 11px; background: #fca5a5; color: #7f1d1d; border-color: #991b1b; box-shadow: 0 2px 0 #991b1b; }
+  .hr-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; align-items: center; }
+  .morale-line { font-size: 11px; font-weight: 800; color: #5d4037; margin-top: 2px; }
+  .hr-warn-banner { background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; border-radius: 7px; padding: 7px 10px; font-size: 11.5px; font-weight: 800; margin-bottom: 8px; }
+  #resign-modal { position: absolute; inset: 0; background: rgba(24, 18, 42, 0.88); display: none; align-items: center; justify-content: center; z-index: 42; }
+  .resign-opts { display: flex; flex-direction: column; gap: 8px; }
+  .resign-opt-btn { padding: 10px 14px; font-size: 12.5px; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .resign-opt-btn.bad { background: #fee2e2; color: #7f1d1d; border-color: #b91c1c; box-shadow: 0 3px 0 #b91c1c; }
+  .resign-opt-btn.warn { background: #ffedd5; color: #7c2d12; border-color: #c2410c; box-shadow: 0 3px 0 #c2410c; }
   .photo-pill { background: #fce7f3; border-color: #be185d; color: #9d174d; display: none; }
   #mag-badge { background: #dcfce7; color: #166534; }
   #mag-badge.drought { background: #fee2e2; color: #991b1b; }
@@ -220,6 +233,7 @@
     <div class="stat-pill photo-pill" id="photos-hud" title="Свежие фото призраков [C / ПКМ]">📸 <span id="photos-val">0</span></div>
     <div class="mini-badge" id="mag-badge">📰 ЖУРНАЛ</div>
     <div class="mini-badge" id="rent-badge">🏠 АРЕНДА</div>
+    <div class="mini-badge" id="salary-badge">💼 ЗП</div>
     <div class="stat-pill" id="hp-hud" style="display:none;">❤️❤️❤️</div>
     <div class="stat-pill ghosts" id="ghosts-hud" style="display:none;"><span id="ghosts-label">ЦЕЛЕЙ:</span> <span id="ghosts-val">0</span></div>
   </div>
@@ -285,6 +299,19 @@
         </div>
       </div>
       <button id="reloc-cancel-btn" class="gba-btn close-btn" style="padding:7px 16px; align-self:center;">ПОЗЖЕ</button>
+    </div>
+  </div>
+
+  <div id="resign-modal">
+    <div class="intro-card gba-box" style="width:560px;">
+      <h2 id="resign-title">📄 ЗАЯВЛЕНИЕ НА УВОЛЬНЕНИЕ</h2>
+      <p id="resign-reason-text" style="font-size:13.5px;"></p>
+      <div class="resign-opts">
+        <button id="resign-nice-btn" class="gba-btn buy-btn resign-opt-btn"></button>
+        <button id="resign-nopay-btn" class="gba-btn warn resign-opt-btn"></button>
+        <button id="resign-refuse-btn" class="gba-btn bad resign-opt-btn"></button>
+      </div>
+      <button id="resign-later-btn" class="gba-btn" style="padding:6px 14px; font-size:11.5px; align-self:center; background:#e2d8c3; color:#5c3a21;">ПОЗЖЕ</button>
     </div>
   </div>
 
@@ -512,9 +539,39 @@ const I18N = {
     hrOnJob: 'ВЫЕЗД ({sec}с)',
     hrResting: '☕ ОТДЫХ ({sec}с)',
     hrIdle: 'СВОБОДЕН ({trips}/3)',
-    hrAgentStats: 'Время: {sec}с | Успех: {pct}%',
+    hrAgentStats: 'Время: {sec}с | Успех: {pct}% | ЗП: ${sal}/3м',
     hrSuccessTag: '{pct}% успех',
-    hrTripTime: 'Время выезда: <strong>{sec}с</strong>.',
+    hrTripTime: 'Время выезда: <strong>{sec}с</strong> | Оклад: <strong>${sal}/3 мин</strong>.',
+    hrPayrollSub: 'ФОТ: <strong>${total}/3 мин</strong>. После 3 выездов — отдых 25с. При провале агент может погибнуть!',
+    hrFireBtn: 'Уволить',
+    toastFired: '📋 Агент {name} уволен из штата.',
+    toastSalaryPaid: '💼 Выплачена зарплата штату: -${sal}',
+    hrMoraleLine: 'Настрой: {m}% | Атмосфера: {atm}',
+    atmGood: 'отличная 😊',
+    atmTense: 'напряжённая 😐',
+    atmToxic: 'токсичная 😡',
+    hrBonusBtn: '💵 Премия (${cost})',
+    hrGiftBtn: '🎁 Подарок',
+    hrGiftCd: '🎁 {sec}с',
+    hrReviewBtn: '📄 Заявление!',
+    hrRefusedStatus: '🚫 ОТКАЗ ({sec}с)',
+    hrAbsentStatus: '🪑 НЕ ВЫХОДИТ',
+    hrQuitStatus: '📄 ХОЧЕТ УЙТИ',
+    hrHiringBlocked: '⛔ Найм заблокирован! Вы отказали сотруднику в увольнении — оформите его уход выше, чтобы нанимать новых.',
+    toastBonusGiven: '💵 Премия для {name}! Настрой +35% (+мотивация)',
+    toastGiftGiven: '🎁 Подарок для {name}: «{gift}»! Настрой +22%',
+    toastAgentWantsQuit: '📄 {name} подал(а) заявление на увольнение! Проверь HR.',
+    toastAgentNoShow: '🪑 {name} перестал(а) выходить на работу! Стол пустует, найм заблокирован.',
+    resignTitle: '📄 ЗАЯВЛЕНИЕ: {name}',
+    resignNiceBtn: '✅ Отпустить по-хорошему (выплатить ${sal}) <span>+0.1 ★</span>',
+    resignNoPayBtn: '💸 Не выплачивать последнюю ЗП ($0) <span>★ → 1-2, токсичность!</span>',
+    resignRefuseBtn: '🚫 Отказать в увольнении <span>★ → 1-2, стоп найма!</span>',
+    toastResignNice: '🤝 {name} ушёл(ла) на хорошей ноте. Последняя ЗП -${sal}, рейтинг +0.1 ★.',
+    toastResignNoPay: '📉 Скандал! {name} не получил(а) ЗП! Рейтинг рухнул до {r} ★, команда в шоке!',
+    toastResignRefuse: '😡 Вы отказали {name} в увольнении! Рейтинг рухнул до {r} ★, найм заблокирован!',
+    deskEmptyNoShow: '🪑 ПУСТО (ПРОГУЛ)',
+    deskWantsQuit: '📄 ЗАЯВЛЕНИЕ!',
+    deskSulking: '😠 ОТКАЗ',
     hrStaffFull: 'Штат полон',
     hrHirePrice: 'Нанять — ${price}',
     toastHired: '👥 {name} принят в штат!',
@@ -795,9 +852,39 @@ const I18N = {
     hrOnJob: 'ON JOB ({sec}s)',
     hrResting: '☕ REST ({sec}s)',
     hrIdle: 'IDLE ({trips}/3)',
-    hrAgentStats: 'Time: {sec}s | Success: {pct}%',
+    hrAgentStats: 'Time: {sec}s | Success: {pct}% | Pay: ${sal}/3m',
     hrSuccessTag: '{pct}% success',
-    hrTripTime: 'Mission time: <strong>{sec}s</strong>.',
+    hrTripTime: 'Mission time: <strong>{sec}s</strong> | Salary: <strong>${sal}/3 min</strong>.',
+    hrPayrollSub: 'Payroll: <strong>${total}/3 min</strong>. Staff rest 25s after 3 jobs. Failing can be fatal!',
+    hrFireBtn: 'Fire',
+    toastFired: '📋 Agent {name} was let go.',
+    toastSalaryPaid: '💼 Staff payroll deducted: -${sal}',
+    hrMoraleLine: 'Morale: {m}% | Vibe: {atm}',
+    atmGood: 'great 😊',
+    atmTense: 'tense 😐',
+    atmToxic: 'toxic 😡',
+    hrBonusBtn: '💵 Bonus (${cost})',
+    hrGiftBtn: '🎁 Office Gift',
+    hrGiftCd: '🎁 {sec}s',
+    hrReviewBtn: '📄 Resignation!',
+    hrRefusedStatus: '🚫 REFUSED ({sec}s)',
+    hrAbsentStatus: '🪑 NO-SHOW',
+    hrQuitStatus: '📄 WANTS TO QUIT',
+    hrHiringBlocked: '⛔ Hiring locked! You refused a resignation — release the employee above to hire new staff.',
+    toastBonusGiven: '💵 Cash bonus for {name}! Morale +35%',
+    toastGiftGiven: '🎁 Office gift for {name}: "{gift}"! Morale +22%',
+    toastAgentWantsQuit: '📄 {name} submitted a resignation! Check HR.',
+    toastAgentNoShow: '🪑 {name} stopped showing up! Their desk is empty and hiring is locked.',
+    resignTitle: '📄 RESIGNATION: {name}',
+    resignNiceBtn: '✅ Let go nicely (pay final ${sal}) <span>+0.1 ★</span>',
+    resignNoPayBtn: '💸 Withhold final paycheck ($0) <span>★ → 1-2, toxic!</span>',
+    resignRefuseBtn: '🚫 Refuse resignation <span>★ → 1-2, hiring locked!</span>',
+    toastResignNice: '🤝 {name} left on good terms. Final pay -${sal}, rating +0.1 ★.',
+    toastResignNoPay: '📉 Scandal! {name} was denied final pay! Rating crashed to {r} ★, team morale tanked!',
+    toastResignRefuse: '😡 You refused {name}'s resignation! Rating crashed to {r} ★, hiring is locked!',
+    deskEmptyNoShow: '🪑 EMPTY (NO-SHOW)',
+    deskWantsQuit: '📄 RESIGNING!',
+    deskSulking: '😠 REFUSED',
     hrStaffFull: 'Team full',
     hrHirePrice: 'Hire — ${price}',
     toastHired: '👥 {name} joined the team!',
@@ -1072,9 +1159,39 @@ const I18N = {
     hrOnJob: 'EN MISIÓN ({sec}s)',
     hrResting: '☕ DESCANSO ({sec}s)',
     hrIdle: 'LIBRE ({trips}/3)',
-    hrAgentStats: 'Tiempo: {sec}s | Éxito: {pct}%',
+    hrAgentStats: 'Tiempo: {sec}s | Éxito: {pct}% | Sueldo: ${sal}/3m',
     hrSuccessTag: '{pct}% éxito',
-    hrTripTime: 'Duración: <strong>{sec}s</strong>.',
+    hrTripTime: 'Duración: <strong>{sec}s</strong> | Sueldo: <strong>${sal}/3 min</strong>.',
+    hrPayrollSub: 'Nómina: <strong>${total}/3 min</strong>. Descansan 25s tras 3 encargos. ¡Si fallan pueden morir!',
+    hrFireBtn: 'Despedir',
+    toastFired: '📋 El agente {name} fue despedido.',
+    toastSalaryPaid: '💼 Nómina del equipo pagada: -${sal}',
+    hrMoraleLine: 'Ánimo: {m}% | Clima: {atm}',
+    atmGood: 'genial 😊',
+    atmTense: 'tenso 😐',
+    atmToxic: 'tóxico 😡',
+    hrBonusBtn: '💵 Bono (${cost})',
+    hrGiftBtn: '🎁 Regalo',
+    hrGiftCd: '🎁 {sec}s',
+    hrReviewBtn: '📄 ¡Renuncia!',
+    hrRefusedStatus: '🚫 RECHAZO ({sec}s)',
+    hrAbsentStatus: '🪑 NO ASISTE',
+    hrQuitStatus: '📄 QUIERE IRSE',
+    hrHiringBlocked: '⛔ ¡Contratación bloqueada! Rechazaste una renuncia — despide al empleado arriba para contratar.',
+    toastBonusGiven: '💵 ¡Bono para {name}! Ánimo +35%',
+    toastGiftGiven: '🎁 Regalo de oficina para {name}: «{gift}». ¡Ánimo +22%!',
+    toastAgentWantsQuit: '📄 ¡{name} presentó su renuncia! Revisa RRHH.',
+    toastAgentNoShow: '🪑 ¡{name} dejó de venir! Su mesa está vacía y no puedes contratar.',
+    resignTitle: '📄 RENUNCIA: {name}',
+    resignNiceBtn: '✅ Despedir bien (pagar ${sal}) <span>+0.1 ★</span>',
+    resignNoPayBtn: '💸 No pagar el último sueldo ($0) <span>★ → 1-2, ¡tóxico!</span>',
+    resignRefuseBtn: '🚫 Rechazar renuncia <span>★ → 1-2, ¡sin fichajes!</span>',
+    toastResignNice: '🤝 {name} se fue en buenos términos. Finiquito -${sal}, nota +0.1 ★.',
+    toastResignNoPay: '📉 ¡Escándalo! ¡No pagaste a {name}! La nota cayó a {r} ★ y el equipo quiere irse.',
+    toastResignRefuse: '😡 ¡Rechazaste la renuncia de {name}! Nota cayó a {r} ★ y contratación bloqueada.',
+    deskEmptyNoShow: '🪑 VACÍO (AUSENTE)',
+    deskWantsQuit: '📄 ¡RENUNCIA!',
+    deskSulking: '😠 RECHAZO',
     hrStaffFull: 'Equipo lleno',
     hrHirePrice: 'Contratar — ${price}',
     toastHired: '👥 ¡{name} se unió al equipo!',
@@ -1244,9 +1361,10 @@ const brandNameEl=$('brand-name'), laptopOwnerEl=$('laptop-owner'), cashEl=$('ca
   closeLaptopBtn=$('close-laptop-btn'), resetSaveBtn=$('reset-save-btn'), emailItemsEl=$('email-items'), emailViewEl=$('email-view'),
   inboxCountEl=$('inbox-count'), adsStatusEl=$('ads-status'), adsGridEl=$('ads-grid'), shopGridEl=$('shop-grid'), decorGridEl=$('decor-grid'),
   bookGridEl=$('book-grid'), overlay=$('overlay'), overlayTitle=$('overlay-title'), overlayText=$('overlay-text'), backBtn=$('back-btn'),
-  rentBadge=$('rent-badge'), relocateBtn=$('relocate-btn'), relocateModal=$('relocate-modal'),
+  rentBadge=$('rent-badge'), salaryBadge=$('salary-badge'), relocateBtn=$('relocate-btn'), relocateModal=$('relocate-modal'),
   relocTitleEl=$('reloc-title'), relocRentDesc=$('reloc-rent-desc'), relocBuyDesc=$('reloc-buy-desc'),
   relocRentBtn=$('reloc-rent-btn'), relocBuyBtn=$('reloc-buy-btn'), relocCancelBtn=$('reloc-cancel-btn'),
+  resignModal=$('resign-modal'), resignTitleEl=$('resign-title'), resignReasonText=$('resign-reason-text'), resignNiceBtn=$('resign-nice-btn'), resignNoPayBtn=$('resign-nopay-btn'), resignRefuseBtn=$('resign-refuse-btn'), resignLaterBtn=$('resign-later-btn'),
   photosHud=$('photos-hud'), photosValEl=$('photos-val'), magBadge=$('mag-badge'), magPanel=$('mag-panel'), muteBtn=$('mute-btn'), langBtn=$('lang-btn'),
   startScreen=$('start-screen'), startLogoImg=$('start-logo-img'), startFallbackTitle=$('start-fallback-title'), loadWrap=$('load-wrap'), loadFill=$('load-fill'), loadStatus=$('load-status'), startGameBtn=$('start-game-btn'), startSub=$('start-sub');
 
@@ -1265,6 +1383,7 @@ window.addEventListener('keydown', e => {
     if (activityType === 'SNAKE') handleSnakeKey(e.code);
     return;
   }
+  if (e.code === 'Escape' && resignModal.style.display === 'flex') { resignModal.style.display = 'none'; return; }
   if (e.code === 'Escape' && relocateModal.style.display === 'flex') { relocateModal.style.display = 'none'; return; }
   if (e.code === 'Escape' && state === 'LAPTOP') closeLaptop();
   if (e.code === 'KeyE') { if (state === 'OFFICE_WALK') handleOfficeInteract(); else if (state === 'PLAYING') handleHuntInteract(); }
@@ -2041,6 +2160,14 @@ function updateRelocateUI() {
   } else {
     rentBadge.style.display = 'none';
   }
+  if (agents.length > 0) {
+    const sal = getTotalSalary();
+    const sm = Math.floor(salaryTimer / 60), ss = String(Math.ceil(salaryTimer % 60)).padStart(2, '0');
+    salaryBadge.style.display = 'inline-block';
+    salaryBadge.textContent = `💼 -$${sal} (${sm}:${ss})`;
+  } else {
+    salaryBadge.style.display = 'none';
+  }
 }
 function openRelocateModal() {
   if (!cityBossDefeated || cityIdx >= CITIES.length - 1) return;
@@ -2232,7 +2359,7 @@ let catPuddles = [], catPuddleCd = 75, puddleCozyTimer = 0;
 
 const officeCat = { x:390, y:310, vx:40, vy:15, facing:1, state:'WALK', timer:3, tailPhase:0, walkPhase:0, zzzTimer:0, dustTimer:0, petCd:0, meowCd:18 };
 function isOfficeComplete() { return DECOR_ITEMS.every(i => ownedDecor[i.id]) && brokenPlantIdx === -1; }
-function updateHrTabLabel() { tabHrBtn.textContent = isOfficeComplete() ? (lang==='es' ? `👥 RRHH (${agents.length}/${getMaxAgents()})` : `👥 HR (${agents.length}/${getMaxAgents()})`) : t('tabHrLocked'); }
+function updateHrTabLabel() { const pending = agents.some(a => a.resignReason) ? ' ❗' : ''; tabHrBtn.textContent = isOfficeComplete() ? (lang==='es' ? `👥 RRHH (${agents.length}/${getMaxAgents()})${pending}` : `👥 HR (${agents.length}/${getMaxAgents()})${pending}`) : t('tabHrLocked'); }
 
 function renderDecor() {
   const cnt = DECOR_ITEMS.filter(i => ownedDecor[i.id]).length;
@@ -2270,30 +2397,152 @@ function renderDecor() {
 }
 
 // --- HR И УСТАЛОСТЬ КОЛЛЕГ ---
-const AGENT_NAMES = {
-  ru:['Макс','Алиса','Димон','Кира','Олег','Вика','Рома','Лена'],
-  en:['Max','Alice','Sam','Kira','Leo','Vicky','Ryan','Elena'],
-  es:['Max','Alicia','Diego','Kira','Mateo','Vicky','Raúl','Elena']
-};
+const AGENT_POOL = [
+  { gender:'m', ru:'Макс', en:'Max', es:'Max' },
+  { gender:'f', ru:'Алиса', en:'Alice', es:'Alicia' },
+  { gender:'m', ru:'Димон', en:'Sam', es:'Diego' },
+  { gender:'f', ru:'Кира', en:'Kira', es:'Kira' },
+  { gender:'m', ru:'Олег', en:'Leo', es:'Mateo' },
+  { gender:'f', ru:'Вика', en:'Vicky', es:'Vicky' },
+  { gender:'m', ru:'Рома', en:'Ryan', es:'Raúl' },
+  { gender:'f', ru:'Лена', en:'Elena', es:'Elena' }
+];
+const FEMALE_NAMES_SET = new Set(['Алиса','Кира','Вика','Лена','Alice','Kira','Vicky','Elena','Alicia']);
+function inferGender(a) { return a.gender || (FEMALE_NAMES_SET.has(a.name) ? 'f' : 'm'); }
 const RESIDENT_NAMES = {
   ru:['Николай','Марина','Серёга','Ольга','Денис','Татьяна'],
   en:['Nick','Marina','Steve','Olga','Dennis','Tanya'],
   es:['Nicolás','Marina','Sergio','Olga','Daniel','Tatiana']
 };
 const AGENT_TIERS = [
-  { tierKey:0, tier:{ru:'Стажёр',en:'Rookie',es:'Novato'}, price:260, speedSec:22, success:0.72, color:'#60a5fa' },
-  { tierKey:1, tier:{ru:'Оперативник',en:'Operative',es:'Agente'}, price:520, speedSec:15, success:0.88, color:'#c084fc' },
-  { tierKey:2, tier:{ru:'Профи',en:'Pro',es:'Experto'}, price:900, speedSec:10, success:0.96, color:'#fb923c' }
+  { tierKey:0, tier:{ru:'Стажёр',en:'Rookie',es:'Novato'}, price:260, salary:40, speedSec:22, success:0.72, color:'#60a5fa' },
+  { tierKey:1, tier:{ru:'Оперативник',en:'Operative',es:'Agente'}, price:520, salary:80, speedSec:15, success:0.88, color:'#c084fc' },
+  { tierKey:2, tier:{ru:'Профи',en:'Pro',es:'Experto'}, price:900, salary:140, speedSec:10, success:0.96, color:'#fb923c' }
 ];
+const RESIGN_REASONS = {
+  poached: {
+    ru:'«Меня схантило конкурирующее агентство — предложили условия получше. Прошу подписать заявление.»',
+    en:'"A rival agency poached me with a better offer. Please sign my resignation."',
+    es:'«Una agencia rival me fichó con una oferta mejor. Por favor, firma mi baja.»'
+  },
+  pregnancy: {
+    ru:'«У меня радостная новость — я беременна и ухожу в декрет! Спасибо за работу в команде.»',
+    en:'"I have wonderful news — I'm pregnant and going on maternity leave! Thanks for everything."',
+    es:'«Tengo una gran noticia: ¡estoy embarazada y me tomo la baja por maternidad! Gracias por todo.»'
+  },
+  burnout: {
+    ru:'«Честно говоря, я сильно выгорел(а) от ночных выездов и призраков. Мне нужен долгий перерыв.»',
+    en:'"Honestly, I'm completely burned out from all the night shifts and ghosts. I need a long break."',
+    es:'«La verdad, estoy agotado/a de tantos turnos nocturnos y fantasmas. Necesito un descanso largo.»'
+  },
+  goals: {
+    ru:'«Я достиг(ла) всех своих целей в агентстве и накопил(а) на мечту. Пора двигаться дальше!»',
+    en:'"I've achieved all my goals at the agency and saved up for my dream. Time to move on!"',
+    es:'«Ya alcancé todas mis metas en la agencia y ahorré para mi sueño. ¡Es hora de seguir adelante!»'
+  },
+  career: {
+    ru:'«Решил(а) кардинально сменить сферу деятельности и попробовать себя в чём-то совсем новом.»',
+    en:'"I've decided to switch careers completely and try my hand at something brand new."',
+    es:'«Decidí cambiar de profesión por completo y probar suerte en algo totalmente nuevo.»'
+  }
+};
+const OFFICE_GIFTS = [
+  { ru:'Кружка с котиком и запас кофе', en:'Cat mug & premium coffee', es:'Taza de gatito y café premium' },
+  { ru:'Мини-слизень в банке', en:'Mini slime in a jar', es:'Mini slime en frasco' },
+  { ru:'Абонемент на ретро-приставку', en:'Retro console VIP pass', es:'Pase VIP a la consola retro' },
+  { ru:'Мягкая подушка с дивана', en:'Plush office cushion', es:'Cojín suave de oficina' },
+  { ru:'Термос охотника и печеньки', en:'Hunter thermos & cookies', es:'Termo cazador y galletas' }
+];
+let salaryTimer = 180, agencyToxicity = 0, activeResignAgentIdx = -1;
+function getAgentSalary(a) {
+  if (typeof a.salary === 'number') return a.salary;
+  if (a.tierKey !== undefined && AGENT_TIERS[a.tierKey]) return AGENT_TIERS[a.tierKey].salary;
+  const found = AGENT_TIERS.find(x => x.tier.ru === a.tier || x.tier.en === a.tier || x.tier.es === a.tier);
+  return found ? found.salary : 40;
+}
+function getTotalSalary() {
+  return agents.reduce((sum, a) => sum + (a.absent ? 0 : getAgentSalary(a)), 0);
+}
+function hasHiringLock() {
+  return agents.some(a => a.refused || a.absent);
+}
 function getAgentTierLabel(a) {
   if (a.tierKey !== undefined && AGENT_TIERS[a.tierKey]) return loc(AGENT_TIERS[a.tierKey].tier);
   if (typeof a.tier === 'object') return loc(a.tier);
   const found = AGENT_TIERS.find(t => t.tier.ru === a.tier || t.tier.en === a.tier || t.tier.es === a.tier);
   return found ? loc(found.tier) : a.tier;
 }
+function pickResignReason(a) {
+  const pool = ['poached', 'burnout', 'goals', 'career'];
+  if (inferGender(a) === 'f') pool.push('pregnancy');
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function openResignModal(idx) {
+  const ag = agents[idx];
+  if (!ag || !ag.resignReason) return;
+  activeResignAgentIdx = idx;
+  const sal = getAgentSalary(ag);
+  resignTitleEl.textContent = t('resignTitle', { name: ag.name });
+  resignReasonText.textContent = loc(RESIGN_REASONS[ag.resignReason] || RESIGN_REASONS.burnout);
+  resignNiceBtn.innerHTML = t('resignNiceBtn', { sal });
+  resignNoPayBtn.innerHTML = t('resignNoPayBtn');
+  resignRefuseBtn.innerHTML = t('resignRefuseBtn');
+  resignLaterBtn.textContent = t('laterBtn');
+  resignModal.style.display = 'flex';
+}
+function crashRatingForScandal() {
+  const target = Math.round((1.0 + Math.random() * 0.9) * 10) / 10;
+  rating = Math.min(rating, target);
+  ratingEl.textContent = rating.toFixed(1);
+  ratingHud.classList.toggle('low', rating < 2.5);
+  agencyToxicity = Math.min(100, agencyToxicity + 35);
+  for (const other of agents) {
+    other.morale = Math.max(10, (other.morale ?? 80) - 25);
+    other.quitCd = Math.min(other.quitCd ?? 80, 28 + Math.random() * 25);
+  }
+}
+resignLaterBtn.onclick = () => { resignModal.style.display = 'none'; activeResignAgentIdx = -1; };
+resignNiceBtn.onclick = () => {
+  const ag = agents[activeResignAgentIdx];
+  if (!ag) { resignModal.style.display = 'none'; return; }
+  const sal = getAgentSalary(ag);
+  cash -= sal; cashEl.textContent = cash;
+  agents.splice(activeResignAgentIdx, 1);
+  agencyToxicity = Math.max(0, agencyToxicity - 15);
+  changeRating(0.1);
+  resignModal.style.display = 'none'; activeResignAgentIdx = -1;
+  updateHrTabLabel(); updateRelocateUI(); if (state === 'LAPTOP' && currentTab === 'hr') renderHR(); saveGame();
+  showToast(t('toastResignNice', { name: ag.name, sal }));
+};
+resignNoPayBtn.onclick = () => {
+  const ag = agents[activeResignAgentIdx];
+  if (!ag) { resignModal.style.display = 'none'; return; }
+  agents.splice(activeResignAgentIdx, 1);
+  crashRatingForScandal();
+  resignModal.style.display = 'none'; activeResignAgentIdx = -1;
+  updateHrTabLabel(); updateRelocateUI(); if (state === 'LAPTOP' && currentTab === 'hr') renderHR(); saveGame();
+  showToast(t('toastResignNoPay', { name: ag.name, r: rating.toFixed(1) }));
+};
+resignRefuseBtn.onclick = () => {
+  const ag = agents[activeResignAgentIdx];
+  if (!ag) { resignModal.style.display = 'none'; return; }
+  ag.refused = true;
+  ag.absentTimer = 35;
+  ag.resignReason = null;
+  crashRatingForScandal();
+  resignModal.style.display = 'none'; activeResignAgentIdx = -1;
+  updateHrTabLabel(); updateRelocateUI(); if (state === 'LAPTOP' && currentTab === 'hr') renderHR(); saveGame();
+  showToast(t('toastResignRefuse', { name: ag.name, r: rating.toFixed(1) }));
+};
 let agents = [], candidates = [], candIdCounter = 1;
-function refillCandidates() { const pool = AGENT_NAMES[lang] || AGENT_NAMES.ru; candidates=[]; for (let i=0;i<3;i++) candidates.push({ id:candIdCounter++, name:pool[Math.floor(Math.random()*pool.length)], ...AGENT_TIERS[i] }); }
-function getIdleAgent() { return agents.find(a => !a.busy && !(a.restTimer > 0)) || null; }
+function refillCandidates() {
+  candidates = [];
+  for (let i = 0; i < 3; i++) {
+    const p = AGENT_POOL[Math.floor(Math.random() * AGENT_POOL.length)];
+    candidates.push({ id: candIdCounter++, name: p[lang] || p.ru, gender: p.gender, ...AGENT_TIERS[i] });
+  }
+}
+function getIdleAgent() { return agents.find(a => !a.busy && !(a.restTimer > 0) && !a.resignReason && !a.refused && !a.absent) || null; }
 function sendAgentOnOrder(order) {
   const ag = getIdleAgent(); if (!ag) return;
   ag.busy = true; ag.timer = ag.speedSec; ag.order = order;
@@ -2320,28 +2569,91 @@ function renderHR() {
     hrTab.innerHTML = `<div class="hr-locked"><h3 style="font-size:17px;color:#5c3a21;margin-bottom:10px;">${t('hrLockedTitle')}</h3><p style="font-size:13px;color:#5d4037;font-weight:700;">${t('hrLockedDesc',{cur:cnt,tot:DECOR_ITEMS.length})}</p></div>`;
     return;
   }
-  let html = `<div class="shop-header"><div><h3>${t('hrTeamTitle',{cur:agents.length,max:getMaxAgents()})}</h3><div class="shop-sub">${t('hrTeamSub')}</div></div><button class="gba-btn" id="refresh-hr-btn" style="padding:6px 12px;font-size:11px;">${t('refreshBtn')}</button></div>`;
+  const atm = agencyToxicity >= 45 ? t('atmToxic') : (agencyToxicity >= 20 ? t('atmTense') : t('atmGood'));
+  const hireLocked = hasHiringLock();
+  let html = `<div class="shop-header"><div><h3>${t('hrTeamTitle',{cur:agents.length,max:getMaxAgents()})}</h3><div class="shop-sub">${t('hrPayrollSub',{total:getTotalSalary()})}</div></div><button class="gba-btn" id="refresh-hr-btn" style="padding:6px 12px;font-size:11px;">${t('refreshBtn')}</button></div>`;
+  if (hireLocked) html += `<div class="hr-warn-banner">${t('hrHiringBlocked')}</div>`;
   if (agents.length > 0) {
     html += `<div class="hr-section-title">${t('hrStaffHdr')}</div><div class="shop-grid" style="margin-bottom:10px;">`;
-    for (const a of agents) {
-      const status = a.busy ? t('hrOnJob',{sec:Math.ceil(a.timer)}) : (a.restTimer > 0 ? t('hrResting',{sec:Math.ceil(a.restTimer)}) : t('hrIdle',{trips:a.trips||0}));
-      const bg = a.busy ? '#c2410c' : (a.restTimer > 0 ? '#0369a1' : '#15803d');
-      html += `<div class="shop-card" style="background:#f0fdf4;"><div class="shop-card-top"><div class="shop-title">🕵️ ${a.name} (${getAgentTierLabel(a)})</div><div class="shop-lvl" style="background:${bg};color:#fff;">${status}</div></div><div class="shop-desc">${t('hrAgentStats',{sec:a.speedSec,pct:Math.round(a.success*100)})}</div></div>`;
-    }
+    agents.forEach((a, idx) => {
+      const mVal = Math.round(a.morale ?? 80);
+      const bonusCost = Math.round(getAgentSalary(a) * 1.25);
+      let status, bg;
+      if (a.absent) { status = t('hrAbsentStatus'); bg = '#64748b'; }
+      else if (a.refused) { status = t('hrRefusedStatus',{sec:Math.max(0,Math.ceil(a.absentTimer||0))}); bg = '#b91c1c'; }
+      else if (a.resignReason) { status = t('hrQuitStatus'); bg = '#dc2626'; }
+      else if (a.busy) { status = t('hrOnJob',{sec:Math.ceil(a.timer)}); bg = '#c2410c'; }
+      else if (a.restTimer > 0) { status = t('hrResting',{sec:Math.ceil(a.restTimer)}); bg = '#0369a1'; }
+      else { status = t('hrIdle',{trips:a.trips||0}); bg = '#15803d'; }
+      const cardBg = (a.absent || a.refused || a.resignReason) ? '#fff1f0' : '#f0fdf4';
+      const giftOnCd = (a.giftCd || 0) > 0;
+      html += `<div class="shop-card" style="background:${cardBg};">
+        <div>
+          <div class="shop-card-top"><div class="shop-title">🕵️ ${a.name} (${getAgentTierLabel(a)})</div><div class="shop-lvl" style="background:${bg};color:#fff;">${status}</div></div>
+          <div class="shop-desc" style="margin-top:4px;">${t('hrAgentStats',{sec:a.speedSec,pct:Math.round(a.success*100),sal:getAgentSalary(a)})}</div>
+          <div class="morale-line">${t('hrMoraleLine',{m:mVal,atm})}</div>
+        </div>
+        <div class="hr-actions">
+          ${a.resignReason ? `<button class="gba-btn review-btn" data-review-idx="${idx}">${t('hrReviewBtn')}</button>` : ''}
+          ${(!a.absent && !a.refused && !a.resignReason) ? `<button class="gba-btn bonus-btn" data-bonus-idx="${idx}" ${(a.busy||cash<bonusCost)?'disabled':''}>${t('hrBonusBtn',{cost:bonusCost})}</button><button class="gba-btn gift-btn" data-gift-idx="${idx}" ${(a.busy||giftOnCd)?'disabled':''}>${giftOnCd?t('hrGiftCd',{sec:Math.ceil(a.giftCd)}):t('hrGiftBtn')}</button>` : ''}
+          <button class="gba-btn fire-btn" data-fire-idx="${idx}" ${a.busy?'disabled':''}>${t('hrFireBtn')}</button>
+        </div>
+      </div>`;
+    });
     html += `</div>`;
   }
   html += `<div class="hr-section-title">${t('hrCandsHdr')}</div><div class="shop-grid" id="cand-grid"></div>`;
   hrTab.innerHTML = html;
   $('refresh-hr-btn').onclick = () => { refillCandidates(); renderHR(); };
+  hrTab.querySelectorAll('.review-btn').forEach(btn => {
+    btn.onclick = () => openResignModal(Number(btn.dataset.reviewIdx));
+  });
+  hrTab.querySelectorAll('.bonus-btn').forEach(btn => {
+    btn.onclick = () => {
+      const ag = agents[Number(btn.dataset.bonusIdx)];
+      if (!ag || ag.busy) return;
+      const cost = Math.round(getAgentSalary(ag) * 1.25);
+      if (cash < cost) return;
+      cash -= cost; cashEl.textContent = cash;
+      ag.morale = Math.min(100, (ag.morale ?? 80) + 35);
+      ag.quitCd = Math.max(ag.quitCd ?? 90, 120);
+      agencyToxicity = Math.max(0, agencyToxicity - 10);
+      renderHR(); saveGame();
+      showToast(t('toastBonusGiven', { name: ag.name }));
+    };
+  });
+  hrTab.querySelectorAll('.gift-btn').forEach(btn => {
+    btn.onclick = () => {
+      const ag = agents[Number(btn.dataset.giftIdx)];
+      if (!ag || ag.busy || (ag.giftCd || 0) > 0) return;
+      ag.giftCd = 65;
+      ag.morale = Math.min(100, (ag.morale ?? 80) + 22);
+      ag.quitCd = Math.max(ag.quitCd ?? 90, 95);
+      agencyToxicity = Math.max(0, agencyToxicity - 5);
+      const gift = loc(OFFICE_GIFTS[Math.floor(Math.random() * OFFICE_GIFTS.length)]);
+      renderHR(); saveGame();
+      showToast(t('toastGiftGiven', { name: ag.name, gift }));
+    };
+  });
+  hrTab.querySelectorAll('.fire-btn').forEach(btn => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.fireIdx);
+      const ag = agents[idx];
+      if (!ag || ag.busy) return;
+      agents.splice(idx, 1);
+      updateHrTabLabel(); updateRelocateUI(); renderHR(); saveGame();
+      showToast(t('toastFired', { name: ag.name }));
+    };
+  });
   const candGrid = $('cand-grid');
   for (const c of candidates) {
-    const canHire = agents.length < getMaxAgents() && cash >= c.price, card = document.createElement('div'); card.className='shop-card';
-    card.innerHTML = `<div><div class="shop-card-top"><div class="shop-title">📄 ${c.name} — ${getAgentTierLabel(c)}</div><div class="shop-lvl">${t('hrSuccessTag',{pct:Math.round(c.success*100)})}</div></div><div class="shop-desc" style="margin-top:4px;">${t('hrTripTime',{sec:c.speedSec})}</div></div><button class="gba-btn buy-btn" ${!canHire?'disabled':''}>${agents.length>=getMaxAgents()?t('hrStaffFull'):t('hrHirePrice',{price:c.price})}</button>`;
+    const canHire = !hireLocked && agents.length < getMaxAgents() && cash >= c.price, card = document.createElement('div'); card.className='shop-card';
+    card.innerHTML = `<div><div class="shop-card-top"><div class="shop-title">📄 ${c.name} — ${getAgentTierLabel(c)}</div><div class="shop-lvl">${t('hrSuccessTag',{pct:Math.round(c.success*100)})}</div></div><div class="shop-desc" style="margin-top:4px;">${t('hrTripTime',{sec:c.speedSec,sal:getAgentSalary(c)})}</div></div><button class="gba-btn buy-btn" ${!canHire?'disabled':''}>${hireLocked?'🔒':(agents.length>=getMaxAgents()?t('hrStaffFull'):t('hrHirePrice',{price:c.price}))}</button>`;
     card.querySelector('.buy-btn').onclick = () => {
-      if (agents.length<getMaxAgents() && cash>=c.price) {
-        cash-=c.price; cashEl.textContent=cash; agents.push({ ...c, busy:false, timer:0, order:null, trips:0, restTimer:0 });
+      if (!hireLocked && agents.length<getMaxAgents() && cash>=c.price) {
+        cash-=c.price; cashEl.textContent=cash; agents.push({ ...c, gender:c.gender||inferGender(c), morale:85, quitCd:95+Math.random()*55, giftCd:0, resignReason:null, refused:false, absent:false, absentTimer:0, busy:false, timer:0, order:null, trips:0, restTimer:0 });
         candidates=candidates.filter(x=>x.id!==c.id); if (candidates.length===0) refillCandidates();
-        updateHrTabLabel(); renderHR(); saveGame(); showToast(t('toastHired',{name:c.name}));
+        updateHrTabLabel(); updateRelocateUI(); renderHR(); saveGame(); showToast(t('toastHired',{name:c.name}));
       }
     };
     candGrid.appendChild(card);
@@ -2454,7 +2766,7 @@ let playerName='', tutorialDone=false, cash=260, completedOrders=0, shake=0, sta
 let currentOrder=null, currentLayout=LAYOUTS.studio, ROOM_W=OFFICE_W, ROOM_H=OFFICE_H;
 
 function saveGame() {
-  try { localStorage.setItem('haunt_control_v4', JSON.stringify({ playerName, tutorialDone, cash, rating, completedOrders, cityIdx, cityNotes, cityBossDefeated, officeOwned, rentTimer, extraDesks, freshPhotos, magazineTimer, spareBulbs, coziness, brokenPlantIdx, catPuddles, discoveredGhosts, upgrades, ownedDecor, agents: agents.map(a=>({...a,busy:false,timer:0,order:null})) })); } catch(e){}
+  try { localStorage.setItem('haunt_control_v4', JSON.stringify({ playerName, tutorialDone, cash, rating, completedOrders, cityIdx, cityNotes, cityBossDefeated, officeOwned, rentTimer, salaryTimer, agencyToxicity, extraDesks, freshPhotos, magazineTimer, spareBulbs, coziness, brokenPlantIdx, catPuddles, discoveredGhosts, upgrades, ownedDecor, agents: agents.map(a=>({...a,busy:false,timer:0,order:null})) })); } catch(e){}
 }
 function loadGame() {
   try {
@@ -2463,11 +2775,13 @@ function loadGame() {
     playerName=d.playerName||''; tutorialDone=!!d.tutorialDone; cash=d.cash??cash; rating=d.rating??rating; completedOrders=d.completedOrders??0;
     cityIdx=d.cityIdx??0; cityNotes=d.cityNotes??0; spareBulbs=d.spareBulbs??1; coziness=d.coziness??0; brokenPlantIdx=d.brokenPlantIdx??-1;
     if (d.discoveredGhosts) discoveredGhosts=d.discoveredGhosts; if (d.upgrades) upgrades=d.upgrades; if (d.ownedDecor) ownedDecor=d.ownedDecor;
-    if (d.agents) agents = d.agents.map(a => ({ ...a, trips: a.trips||0, restTimer: a.restTimer||0 }));
+    if (d.agents) agents = d.agents.map(a => ({ ...a, gender: inferGender(a), morale: a.morale ?? 80, quitCd: a.quitCd ?? (85+Math.random()*55), giftCd: a.giftCd||0, resignReason: a.resignReason||null, refused: !!a.refused, absent: !!a.absent, absentTimer: a.absentTimer||0, trips: a.trips||0, restTimer: a.restTimer||0 }));
+    agencyToxicity = d.agencyToxicity ?? 0;
     if (Array.isArray(d.catPuddles)) catPuddles = d.catPuddles;
     cityBossDefeated = !!d.cityBossDefeated;
     officeOwned = d.officeOwned !== undefined ? !!d.officeOwned : true;
     rentTimer = d.rentTimer ?? 180;
+    salaryTimer = d.salaryTimer ?? 180;
     extraDesks = d.extraDesks ?? 0;
     freshPhotos = d.freshPhotos ?? 0;
     magazineTimer = d.magazineTimer ?? (cityIdx >= 2 ? 120 : 0);
@@ -2776,7 +3090,7 @@ function blockedForPlayer(nx,ny){
     if(ownedDecor.plants) for(let i=0;i<PLANT_SPOTS.length;i++){ if(i===brokenPlantIdx)continue; if(Math.hypot(nx-PLANT_SPOTS[i][0],ny-PLANT_SPOTS[i][1])<player.r+16)return true; }
     if(ownedDecor.desks) for(let idx=0;idx<TEAM_DESKS.length;idx++){
       const d=TEAM_DESKS[idx]; if(circleRectCollide(nx,ny,player.r,d.x,d.y,d.w,d.h))return true;
-      const ag=agents[idx]; if(ag&&!ag.busy&&Math.hypot(nx-(d.x+58),ny-(d.y-16))<player.r+13)return true;
+      const ag=agents[idx]; if(ag&&!ag.busy&&!ag.absent&&Math.hypot(nx-(d.x+58),ny-(d.y-16))<player.r+13)return true;
     }
     return false;
   }
@@ -2817,8 +3131,35 @@ function update(dt) {
   if (state === 'TITLE' || state === 'INTRO') return;
 
   // КОЛЛЕГИ РАБОТАЮТ ВСЕГДА (ДАЖЕ ВО ВРЕМЯ ТВОЕГО ПЕРЕРЫВА!)
+  if (!onBreak && agencyToxicity > 0 && !hasHiringLock()) agencyToxicity = Math.max(0, agencyToxicity - 0.15 * dt);
   for (let i = agents.length - 1; i >= 0; i--) {
     const ag = agents[i];
+    if ((ag.giftCd || 0) > 0) ag.giftCd = Math.max(0, ag.giftCd - dt);
+    if (ag.refused && !ag.absent && !onBreak) {
+      ag.absentTimer = (ag.absentTimer ?? 35) - dt;
+      if (ag.absentTimer <= 0) {
+        ag.absent = true; ag.absentTimer = 0;
+        updateRelocateUI(); if (state === 'LAPTOP' && currentTab === 'hr') renderHR(); saveGame();
+        showToast(t('toastAgentNoShow', { name: ag.name }));
+      }
+    }
+    if (!ag.busy && !ag.resignReason && !ag.refused && !ag.absent && !onBreak && (state === 'OFFICE_WALK' || state === 'LAPTOP')) {
+      if (agencyToxicity > 15) ag.morale = Math.max(10, (ag.morale ?? 80) - (agencyToxicity * 0.008) * dt);
+      const speedMult = 1 + (agencyToxicity / 35) + Math.max(0, (65 - (ag.morale ?? 80)) / 30);
+      ag.quitCd = (ag.quitCd ?? (95 + Math.random() * 55)) - dt * speedMult;
+      if (ag.quitCd <= 0) {
+        const quitChance = Math.min(0.88, 0.24 + (agencyToxicity / 110) + Math.max(0, (70 - (ag.morale ?? 80)) / 100));
+        if (Math.random() < quitChance) {
+          ag.resignReason = pickResignReason(ag);
+          updateHrTabLabel(); saveGame();
+          showToast(t('toastAgentWantsQuit', { name: ag.name }));
+          if (state === 'LAPTOP' && currentTab === 'hr') renderHR();
+          if (state === 'OFFICE_WALK' && resignModal.style.display !== 'flex') openResignModal(i);
+        } else {
+          ag.quitCd = 70 + Math.random() * 60;
+        }
+      }
+    }
     if (ag.restTimer > 0) { ag.restTimer -= dt; if (ag.restTimer <= 0) { ag.restTimer = 0; ag.trips = 0; } }
     if (ag.busy) {
       ag.timer -= dt;
@@ -2839,7 +3180,7 @@ function update(dt) {
         }
         saveGame(); if (state==='LAPTOP'&&currentTab==='hr') renderHR();
       }
-    } else if (onBreak && ag.restTimer <= 0) {
+    } else if (onBreak && ag.restTimer <= 0 && !ag.resignReason && !ag.refused && !ag.absent) {
       // Во время твоего перерыва свободные коллеги сами забирают обычные заказы!
       const autoOrder = inbox.find(m => !m.isEmergency && !m.isCityBoss && !m.isFallen);
       if (autoOrder) sendAgentOnOrder(autoOrder);
@@ -2907,6 +3248,16 @@ function update(dt) {
           rentTimer = 180; cash -= rent; cashEl.textContent = cash; saveGame();
           showToast(t('toastRentPaid',{rent}));
         }
+      }
+      if (agents.length > 0) {
+        salaryTimer -= dt;
+        if (salaryTimer <= 0) {
+          const sal = getTotalSalary();
+          salaryTimer = 180; cash -= sal; cashEl.textContent = cash; saveGame();
+          showToast(t('toastSalaryPaid', { sal }));
+        }
+      } else {
+        salaryTimer = 180;
       }
     }
     if (state === 'LAPTOP') {
@@ -3231,10 +3582,14 @@ function drawOffice() {
       drawGbaBlock(d.x,d.y,d.w,d.h,'#c48f5a','#9c6b3b','#5c3a21');
       ctx.fillStyle='#38bdf8'; ctx.fillRect(d.x+38,d.y+12,38,16);
       const ag = agents[idx];
-      if(ag&&!ag.busy){
+      if(ag&&ag.absent){
+        drawGbaText(t('deskEmptyNoShow'), d.x+58, d.y-14, '#fca5a5', 10.5);
+      } else if(ag&&!ag.busy){
         ctx.fillStyle=ag.color; ctx.strokeStyle='#3e2723'; ctx.lineWidth=2.5;
         ctx.beginPath(); ctx.arc(d.x+58,d.y-16,13,0,6.28); ctx.fill(); ctx.stroke();
-        drawGbaText(ag.restTimer>0?`☕ ${ag.name}`:ag.name, d.x+58, d.y-34, ag.restTimer>0?'#7dd3fc':'#fff', 11.5);
+        const tag = ag.resignReason ? t('deskWantsQuit') : (ag.refused ? t('deskSulking') : (ag.restTimer>0?`☕ ${ag.name}`:ag.name));
+        const col = ag.resignReason ? '#fde047' : (ag.refused ? '#fca5a5' : (ag.restTimer>0?'#7dd3fc':'#fff'));
+        drawGbaText(tag, d.x+58, d.y-34, col, 11.5);
       }
     });
   }
@@ -3521,6 +3876,7 @@ function applyStaticTranslations() {
   }
   if (state === 'LAPTOP') switchTab(currentTab);
   if (relocateModal.style.display === 'flex') openRelocateModal();
+  if (resignModal.style.display === 'flex' && activeResignAgentIdx >= 0) openResignModal(activeResignAgentIdx);
   if (state === 'ACTIVITY') {
     if (activityType === 'TERRARIUM') { actTitleEl.textContent = t('actTerraTitle'); actHintEl.textContent = t('actTerraHint'); actScoreEl.textContent = t('fedCount', { n: terra.fedCount }); }
     else if (activityType === 'CONSOLE_MENU') { actTitleEl.textContent = t('actConsoleTitle'); actHintEl.textContent = t('actConsoleHint'); }
