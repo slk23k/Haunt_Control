@@ -2,39 +2,23 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Haunt Control — Ghost Agency</title>
 <link rel="icon" href="logo.png">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
   html, body {
-    width: 100vw; min-height: 100dvh; margin: 0; padding: 0; overflow-x: hidden; overflow-y: auto;
-    touch-action: pan-y; overscroll-behavior: none;
+    width: 100%; min-height: 100vh; margin: 0; padding: 0;
   }
   body {
     background: #161926;
     color: #3e2723; font-family: "Trebuchet MS", "Verdana", sans-serif;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8px 0;
   }
   #yt-stage {
-    width: 568px;
+    width: 914px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    transform-origin: center center;
-    will-change: transform;
-  }
-  body.forced-landscape, body.forced-portrait {
-    background: #161926;
-  }
-  body.forced-landscape #yt-stage, body.forced-portrait #yt-stage {
-    position: fixed;
-    left: 50%;
-    top: 50%;
-    width: 568px;
-    height: 960px;
-    justify-content: center;
-    align-items: center;
-    padding: 0;
-    gap: 0;
   }
   .gba-box { background: #fdf6e3; border: 3px solid #5c3a21; border-radius: 10px; box-shadow: inset 0 0 0 2px #fffbf0, 0 5px 0 #3b2313; }
   .gba-btn {
@@ -45,13 +29,13 @@
   .gba-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #8c5319; }
   .gba-btn:disabled { background: #e2d8c3; color: #9c8c74; border-color: #a89882; box-shadow: none; cursor: not-allowed; }
 
-  #hud { width: 560px; display: flex; flex-direction: column; padding: 5px 8px; margin-bottom: 6px; }
-  .hud-row-top { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap; }
-  .hud-left { display: flex; align-items: center; gap: 4px; min-width: 0; flex-wrap: wrap; }
-  .hud-row-sub { width: 100%; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-  .hud-row-sub > * { margin-top: 4px; }
-  .brand { font-weight: 900; background: #5c3a21; color: #fde68a; padding: 3px 7px; border-radius: 6px; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
-  .stats { display: flex; gap: 3px; font-size: 10px; font-weight: 800; align-items: center; flex-wrap: wrap; }
+  #hud { width: 906px; display: flex; flex-direction: column; padding: 6px 10px; margin-bottom: 8px; }
+  .hud-row-top { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .hud-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .hud-row-sub { width: 100%; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .hud-row-sub > * { margin-top: 5px; }
+  .brand { font-weight: 900; background: #5c3a21; color: #fde68a; padding: 4px 9px; border-radius: 6px; font-size: 12px; white-space: nowrap; flex-shrink: 0; }
+  .stats { display: flex; gap: 4px; font-size: 11px; font-weight: 800; align-items: center; flex-wrap: nowrap; }
   .stat-pill { padding: 2px 6px; background: #f4e4bc; border: 1.5px solid #8c6239; border-radius: 6px; color: #3e2723; white-space: nowrap; flex-shrink: 0; }
   .cash { background: #dcfce7; border-color: #2e7d32; color: #1b5e20; }
   .rating { background: #fef3c7; border: 1px solid #d97706; border-radius: 5px; padding: 2px 5px; color: #92400e; }
@@ -123,7 +107,7 @@
   .heat-bar { width: 92px; height: 14px; background: #3e2723; border: 2px solid #5c3a21; border-radius: 6px; overflow: hidden; }
   #heat-fill { height: 100%; width: 0%; background: #38bdf8; }
 
-  #game-wrap { position: relative; width: 560px; height: 880px; border: 4px solid #5c3a21; border-radius: 12px; box-shadow: 0 8px 0 #3b2313, 0 16px 32px rgba(0,0,0,0.45); overflow: hidden; background: #1e1b2e; }
+  #game-wrap { position: relative; width: 906px; height: 566px; border: 4px solid #5c3a21; border-radius: 12px; box-shadow: 0 8px 0 #3b2313, 0 16px 32px rgba(0,0,0,0.45); overflow: hidden; background: #1e1b2e; }
   canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
 
   #toast {
@@ -185,9 +169,9 @@
   #activity-modal { position: absolute; inset: 14px; display: none; flex-direction: column; z-index: 30; overflow: hidden; }
   .act-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: #5c3a21; color: #fde68a; font-size: 13px; font-weight: 900; }
   .act-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #2b2638; padding: 10px; gap: 8px; position: relative; }
-  #act-canvas { width: 516px; height: 560px; max-width: 100%; border: 3px solid #8c6239; border-radius: 8px; background: #141824; cursor: pointer; }
-  .act-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; position: absolute; z-index: 5; }
-  .act-menu-btn { padding: 10px 12px; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 150px; }
+  #act-canvas { width: 780px; height: 430px; border: 3px solid #8c6239; border-radius: 8px; background: #141824; cursor: pointer; }
+  .act-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; position: absolute; z-index: 5; }
+  .act-menu-btn { padding: 14px 16px; font-size: 13.5px; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 195px; }
   .act-hint { font-size: 12px; font-weight: 800; color: #fde68a; }
 
   #laptop-screen { position: absolute; inset: 14px; display: none; flex-direction: column; z-index: 20; overflow: hidden; }
@@ -199,8 +183,8 @@
   .reset-btn { background: #8c6239; color: #fff; border-color: #3e2723; box-shadow: 0 2px 0 #3e2723; padding: 3px 8px; font-size: 10.5px; margin-right: 6px; }
   .laptop-body { flex: 1; min-height: 0; display: flex; overflow: hidden; padding: 10px; background: #fdf6e3; gap: 10px; }
 
-  #mail-tab { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
-  .inbox-list { width: 100%; max-height: 220px; min-height: 110px; background: #fffbf0; border: 2.5px solid #8c6239; border-radius: 8px; display: flex; flex-direction: column; overflow-y: auto; }
+  #mail-tab { flex: 1; min-height: 0; display: flex; gap: 10px; overflow: hidden; }
+  .inbox-list { width: 315px; min-height: 0; background: #fffbf0; border: 2.5px solid #8c6239; border-radius: 8px; display: flex; flex-direction: column; overflow-y: auto; }
   .inbox-header { padding: 8px 12px; font-size: 12px; font-weight: 900; background: #e8d5a8; color: #5c3a21; display: flex; justify-content: space-between; border-bottom: 2px solid #8c6239; }
   .email-item { padding: 9px 11px; border-bottom: 1.5px solid #e2cfa4; cursor: pointer; background: #fffbf0; color: #3e2723; }
   .email-item:hover { background: #fef3c7; }
@@ -260,74 +244,6 @@
   #back-btn { padding: 10px 26px; font-size: 13.5px; }
   .controls { margin-top: 10px; font-size: 11.5px; font-weight: 800; color: #3e2723; background: #fdf6e3; padding: 5px 14px; border: 2.5px solid #5c3a21; border-radius: 8px; box-shadow: 0 3px 0 #3b2313; }
   .controls span { color: #c0392b; }
-  #mobile-ui {
-    position: absolute; inset: 0; pointer-events: none; z-index: 16; display: none;
-  }
-  body.touch-mode #mobile-ui { display: block; }
-  body.touch-mode #controls-hint { display: none; }
-  .joy-zone {
-    position: fixed; width: 126px; height: 126px; border-radius: 50%;
-    background: rgba(15, 23, 42, 0.38); border: 2.5px solid rgba(253, 246, 227, 0.68);
-    pointer-events: none; touch-action: none; display: none; align-items: center; justify-content: center;
-    transform: translate(-50%, -50%); z-index: 25;
-  }
-  #joy-move-zone { left: 0; top: 0; }
-  .joy-knob {
-    width: 50px; height: 50px; border-radius: 50%;
-    background: rgba(246, 185, 59, 0.88); border: 2.5px solid #5c3a21;
-    box-shadow: 0 3px 0 #3b2313; pointer-events: none;
-    transform: translate(0px, 0px);
-  }
-  .joy-label {
-    position: absolute; top: -18px; font-size: 10px; font-weight: 900; color: #fde68a;
-    text-shadow: 0 1px 2px #0f172a; letter-spacing: 0.5px; pointer-events: none;
-  }
-  .touch-actions {
-    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
-    display: none; flex-direction: column; gap: 6px; max-height: 92%; overflow-y: auto;
-    pointer-events: auto; touch-action: pan-y;
-  }
-  .touch-act-btn {
-    min-width: 96px; height: 34px; padding: 0 10px; border-radius: 9px;
-    background: rgba(253, 246, 227, 0.94); color: #3e2723; border: 2px solid #5c3a21;
-    box-shadow: 0 2px 0 #3b2313; font-family: inherit; font-weight: 900; font-size: 11px;
-    display: flex; align-items: center; justify-content: center; gap: 4px;
-    touch-action: none; cursor: pointer; white-space: nowrap;
-  }
-  .touch-act-btn:active, .touch-act-btn.pressed {
-    transform: translateY(1px); box-shadow: 0 1px 0 #3b2313; background: #fde68a;
-  }
-  .touch-act-btn.catch-btn { background: #38bdf8; border-color: #0369a1; color: #082f49; }
-  .touch-act-btn.catch-btn.active-beam { background: #4ade80; border-color: #15803d; color: #052e16; }
-  .touch-act-btn.cat-btn { background: #fed7aa; border-color: #c2410c; color: #7c2d12; }
-  .touch-act-btn.laser-btn { background: #fecaca; border-color: #b91c1c; color: #7f1d1d; }
-  .touch-act-btn.water-btn { background: #bae6fd; border-color: #0284c7; color: #0c4a6e; }
-  .touch-act-btn.console-btn { background: #e9d5ff; border-color: #7e22ce; color: #4c1d95; }
-  .touch-act-btn.clean-btn { background: #fef08a; border-color: #a16207; color: #713f12; }
-  .touch-act-btn.slime-btn { background: #bbf7d0; border-color: #15803d; color: #14532d; }
-  .touch-act-btn.open-btn { background: #fde68a; border-color: #b45309; color: #78350f; }
-  .touch-act-btn.coffee-btn { background: #fdba74; border-color: #9a3412; color: #431407; }
-  #act-touch-pad {
-    position: absolute; inset: 42px 10px 30px 10px; pointer-events: none; display: none; z-index: 6;
-  }
-  .act-dpad {
-    position: absolute; left: 14px; bottom: 10px; width: 126px; height: 126px; pointer-events: auto;
-  }
-  .act-pad-btn {
-    position: absolute; width: 40px; height: 40px; border-radius: 9px;
-    background: rgba(253, 246, 227, 0.88); border: 2px solid #5c3a21; color: #3e2723;
-    font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center;
-    touch-action: none;
-  }
-  .act-pad-btn:active { background: #f6b93b; }
-  .act-fire-btn {
-    position: absolute; right: 16px; bottom: 16px; width: 72px; height: 72px; border-radius: 50%;
-    background: rgba(246, 185, 59, 0.92); border: 3px solid #5c3a21; color: #3e2723;
-    font-weight: 900; font-size: 13px; pointer-events: auto; touch-action: none;
-    box-shadow: 0 4px 0 #3b2313;
-  }
-  .act-fire-btn:active { transform: translateY(2px); background: #78e08f; }
-  .inbox-list, .grid-tab, .email-view { -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 </style>
 </head>
 <body>
@@ -370,24 +286,7 @@
 </div>
 
 <div id="game-wrap">
-  <canvas id="game" width="560" height="880"></canvas>
-  <div id="mobile-ui">
-    <div class="joy-zone" id="joy-move-zone">
-      <div class="joy-label" id="joy-move-lbl">ХОД</div>
-      <div class="joy-knob" id="joy-move-knob"></div>
-    </div>
-    <div class="touch-actions" id="touch-actions">
-      <button class="touch-act-btn catch-btn" id="tbtn-catch">⚡ ЛОВИТЬ</button>
-      <button class="touch-act-btn cat-btn" id="tbtn-pet">🐈 ПОГЛАДИТЬ</button>
-      <button class="touch-act-btn laser-btn" id="tbtn-laser">🔴 ЛАЗЕР</button>
-      <button class="touch-act-btn water-btn" id="tbtn-water">🚿 ПОЛИТЬ</button>
-      <button class="touch-act-btn console-btn" id="tbtn-console">🎮 ПРИСТАВКА</button>
-      <button class="touch-act-btn clean-btn" id="tbtn-clean">🧹 УБРАТЬ</button>
-      <button class="touch-act-btn slime-btn" id="tbtn-slime">🧪 СЛИЗНИ</button>
-      <button class="touch-act-btn open-btn" id="tbtn-open">💻 ОТКРЫТЬ</button>
-      <button class="touch-act-btn coffee-btn" id="tbtn-coffee">☕ КОФЕ</button>
-    </div>
-  </div>
+  <canvas id="game" width="900" height="560"></canvas>
   <div id="toast">📩 Пришла новая заявка!</div>
 
   <div id="start-screen">
@@ -468,16 +367,7 @@
         <button class="gba-btn act-menu-btn" id="play-catcher-btn"><span style="font-size:26px;">🍪</span><span>ЛОВЕЦ ПЕЧЕНЕК</span><span style="font-size:10.5px;">Мышь или A/D</span></button>
         <button class="gba-btn act-menu-btn" id="play-slicer-btn"><span style="font-size:26px;">⚔️</span><span>ЭКТО-СЛАЙСЕР</span><span style="font-size:10.5px;">Зажми ЛКМ и режь</span></button>
       </div>
-      <canvas id="act-canvas" width="516" height="560"></canvas>
-      <div id="act-touch-pad">
-        <div class="act-dpad">
-          <button class="act-pad-btn" data-act-key="ArrowUp" style="left:43px;top:0;">▲</button>
-          <button class="act-pad-btn" data-act-key="ArrowDown" style="left:43px;bottom:0;">▼</button>
-          <button class="act-pad-btn" data-act-key="ArrowLeft" style="left:0;top:43px;">◀</button>
-          <button class="act-pad-btn" data-act-key="ArrowRight" style="right:0;top:43px;">▶</button>
-        </div>
-        <button class="act-fire-btn" id="act-fire-btn">⚡</button>
-      </div>
+      <canvas id="act-canvas" width="780" height="430"></canvas>
       <div class="act-hint" id="act-hint">Кликай по экрану!</div>
     </div>
   </div>
@@ -624,8 +514,8 @@ const I18N = {
     // Break & Laser
     toastBreakOn: '☕ Перерыв! Таймеры писем на паузе, коллеги работают.',
     toastBreakOff: '⚡ Перерыв окончен!',
-    toastBuyCat: '🐈 Сначала купи кота Барсика в «Офисе»!',
-    toastLaserOn: '🔴 Лазер включён! Води мышкой, Барсик побежит за точкой!',
+    toastBuyCat: '🐈 Сначала купи кота {cat}а в «Офисе»!',
+    toastLaserOn: '🔴 Лазер включён! Води мышкой, {cat} побежит за точкой!',
     toastLaserOff: '🔴 Лазер выключен.',
     // Book
     toastDexOpen: '📖 Энциклопедия: открыт «{name}»!',
@@ -774,9 +664,9 @@ const I18N = {
     toastCoffeeBuff: '☕ Кофе с печенькой! +15% скорости.',
     toastCoffeeAlready: '☕ Ты уже заряжен кофеином!',
     floatPurr: 'МУРР! +5 УЮТ ❤️',
-    toastCatHappy: '🐈 Барсик доволен! +5 к уюту.',
+    toastCatHappy: '🐈 {cat} доволен! +5 к уюту.',
     floatScratch: 'ЦАП! -1 ❤️',
-    toastCatScratch: '🙀 Барсик цапнул! (Поиграй с ним лазером [L], чтобы снял обиду)',
+    toastCatScratch: '🙀 {cat} цапнул! (Поиграй с ним лазером [L], чтобы снял обиду)',
     // Hunt / Chase controls & toasts
     ctrlOffice: '<span>WASD</span> — ход &nbsp;|&nbsp; <span>E</span> — ноутбук / приставка / террариум / полив &nbsp;|&nbsp; <span>F</span> — кот &nbsp;|&nbsp; <span>L</span> — лазер',
     ctrlChase: '<span>WASD</span> — рулить (фиолетовые машины одержимы!) &nbsp;|&nbsp; <span>Мышь + ЛКМ</span> — турель',
@@ -814,10 +704,10 @@ const I18N = {
     toastNewEm: '🚨 ЧС! {sender}',
     toastNewMail: '📩 Новая заявка: {sender}',
     toastRentPaid: '🏠 Списана аренда офиса: -${rent}',
-    toastCatTired: '🐈 Барсик набегался за лазером (+5 уюта) и сладко уснул!',
-    toastCatBrokePlant: '💥 Барсик разбил фикус! Убери на [E]!',
+    toastCatTired: '🐈 {cat} набегался за лазером (+5 уюта) и сладко уснул!',
+    toastCatBrokePlant: '💥 {cat} разбил фикус! Убери на [E]!',
     floatMeow: 'Мяу~',
-    toastCatPuddle: '😿 Барсик оставил жёлтую лужицу в офисе! Убери на [E], иначе уют падает (-5/мин).',
+    toastCatPuddle: '😿 {cat} оставил жёлтую лужицу в офисе! Убери на [E], иначе уют падает (-5/мин).',
     toastSuffocate: '💨 Ты задыхаешься! Беги к ВЫХОДУ!',
     toastBulbReplaced: '💡 Лампочка заменена!',
     floatNote: '📜 ЗАПИСКА {cur}/{tot}',
@@ -865,9 +755,9 @@ const I18N = {
     dashCd: '⚡ РЫВОК: {sec}с',
     catPuddleAlert: '😿 ЛУЖИЦА! [E]',
     catBrokenAlert: '💥 ЦВЕТОК! [E]',
-    catZoomiesBadge: '⚡ БАРСИК: ТЫГЫДЫК',
-    catWantsPetBadge: '🐈 БАРСИК [F] / [L]',
-    catSleepBadge: '💤 БАРСИК СПИТ',
+    catZoomiesBadge: '⚡ {cat}: ТЫГЫДЫК',
+    catWantsPetBadge: '🐈 {cat} [F] / [L]',
+    catSleepBadge: '💤 {cat} СПИТ',
     magReadyShort: '📰 ЕСТЬ ФОТО ({n} 📸)',
     evBlackoutName: '🌑 ОТКЛЮЧЕНИЕ СВЕТА ({sec}с)',
     evSurgeName: '⚡ ЭКТО-ВСПЛЕСК ({sec}с)',
@@ -888,7 +778,7 @@ const I18N = {
     stGhosts: 'Поймано духов',
     stFlawless: 'Выездов без урона',
     stRescued: 'Спасено жильцов',
-    stCatPets: 'Поглажено Барсика',
+    stCatPets: 'Поглажено {cat}а',
     stBosses: 'Побеждено боссов',
     stEarned: 'Всего заработано',
     stVipDone: 'VIP-заказов',
@@ -902,7 +792,22 @@ const I18N = {
     joyAim: 'ЛУЧ',
     joySteer: 'РУЛЬ',
     joyTurret: 'ОГОНЬ',
-    touchDash: 'РЫВОК'
+    touchDash: 'РЫВОК',
+    floatBreakFree: '⚡ СОРВАЛСЯ!',
+    floatMimicSnap: '📦 КУСЬ МИМИКА!',
+    floatEnrage: '💢 ЯРОСТЬ!',
+    floatLocked: '🎯 ЗАХВАТ!',
+    officeThemeTitle: '🎨 Стиль интерьера офиса',
+    officeThemeDesc: 'Меняет стены, пол и подсветку штаба. Даёт +15 к уюту!',
+    officeThemeEquipped: '✓ АКТИВЕН',
+    toastOfficeTheme: '🎨 Новый интерьер офиса: «{name}»!',
+    trophyShelfTitle: '🏆 Полка трофеев ({cnt})',
+    debriefWin1: '💬 {name}: «Крутой выезд, шеф! Счётчик эктоплазмы до сих пор трещит!»',
+    debriefWin2: '💬 {name}: «Чистая работа! Кофе за счёт фирмы?»',
+    debriefFlawless: '💬 {name}: «Ни одной царапины! Легендарный заход!»',
+    debriefHurt: '💬 {name}: «Ого, нас знатно потрепало... Зато гонорар в кассе!»',
+    debriefBoss: '💬 {name}: «Босс города повержен! Вся округа теперь говорит о нас!»',
+    debriefFail: '💬 {name}: «Жёсткий вышел выезд... Переведём дух и возьмём реванш!»'
   },
   en: {
     sec: 's',
@@ -994,8 +899,8 @@ const I18N = {
     gameOverCanvas: 'GAME OVER — SCORE: {s}',
     toastBreakOn: '☕ Break time! Email timers paused, staff still working.',
     toastBreakOff: '⚡ Break over!',
-    toastBuyCat: '🐈 Buy Barsik the Cat in "Office" first!',
-    toastLaserOn: '🔴 Laser ON! Move your mouse and Barsik will chase the dot!',
+    toastBuyCat: '🐈 Buy {cat} the Cat in "Office" first!',
+    toastLaserOn: '🔴 Laser ON! Move your mouse and {cat} will chase the dot!',
     toastLaserOff: '🔴 Laser OFF.',
     toastDexOpen: '📖 Bestiary: unlocked "{name}"!',
     unknownThreat: '❓ Unknown Threat',
@@ -1134,9 +1039,9 @@ const I18N = {
     toastCoffeeBuff: '☕ Coffee & cookies! +15% speed.',
     toastCoffeeAlready: '☕ Already caffeinated!',
     floatPurr: 'PURR! +5 COZY ❤️',
-    toastCatHappy: '🐈 Barsik is happy! +5 coziness.',
+    toastCatHappy: '🐈 {cat} is happy! +5 coziness.',
     floatScratch: 'SCRATCH! -1 ❤️',
-    toastCatScratch: '🙀 Barsik scratched you! (Play laser [L] to cheer him up)',
+    toastCatScratch: '🙀 {cat} scratched you! (Play laser [L] to cheer him up)',
     ctrlOffice: '<span>WASD</span> — move &nbsp;|&nbsp; <span>E</span> — laptop / console / terrarium / water &nbsp;|&nbsp; <span>F</span> — cat &nbsp;|&nbsp; <span>L</span> — laser',
     ctrlChase: '<span>WASD</span> — steer (purple cars are possessed!) &nbsp;|&nbsp; <span>Mouse + LMB</span> — turret',
     ctrlPhoto: ' | <span>C / RMB</span> — photo 📸',
@@ -1173,10 +1078,10 @@ const I18N = {
     toastNewEm: '🚨 911! {sender}',
     toastNewMail: '📩 New order: {sender}',
     toastRentPaid: '🏠 Office rent deducted: -${rent}',
-    toastCatTired: '🐈 Barsik chased the laser (+5 cozy) and fell asleep!',
-    toastCatBrokePlant: '💥 Barsik broke a plant pot! Clean up with [E]!',
+    toastCatTired: '🐈 {cat} chased the laser (+5 cozy) and fell asleep!',
+    toastCatBrokePlant: '💥 {cat} broke a plant pot! Clean up with [E]!',
     floatMeow: 'Meow~',
-    toastCatPuddle: '😿 Barsik left a yellow puddle! Clean with [E] or coziness drops (-5/min).',
+    toastCatPuddle: '😿 {cat} left a yellow puddle! Clean with [E] or coziness drops (-5/min).',
     toastSuffocate: '💨 Suffocating! Run to the EXIT!',
     toastBulbReplaced: '💡 Bulb replaced!',
     floatNote: '📜 NOTE {cur}/{tot}',
@@ -1223,9 +1128,9 @@ const I18N = {
     dashCd: '⚡ DASH: {sec}s',
     catPuddleAlert: '😿 PUDDLE! [E]',
     catBrokenAlert: '💥 POT! [E]',
-    catZoomiesBadge: '⚡ BARSIK: ZOOMIES',
-    catWantsPetBadge: '🐈 BARSIK [F] / [L]',
-    catSleepBadge: '💤 BARSIK ASLEEP',
+    catZoomiesBadge: '⚡ {cat}: ZOOMIES',
+    catWantsPetBadge: '🐈 {cat} [F] / [L]',
+    catSleepBadge: '💤 {cat} ASLEEP',
     magReadyShort: '📰 PHOTOS READY ({n} 📸)',
     evBlackoutName: '🌑 POWER OUTAGE ({sec}s)',
     evSurgeName: '⚡ ECTO-SURGE ({sec}s)',
@@ -1246,7 +1151,7 @@ const I18N = {
     stGhosts: 'Ghosts Caught',
     stFlawless: 'Flawless Runs',
     stRescued: 'Residents Saved',
-    stCatPets: 'Barsik Pets',
+    stCatPets: '{cat} Pets',
     stBosses: 'Bosses Defeated',
     stEarned: 'Total Earned',
     stVipDone: 'VIP Jobs',
@@ -1260,7 +1165,22 @@ const I18N = {
     joyAim: 'BEAM',
     joySteer: 'STEER',
     joyTurret: 'FIRE',
-    touchDash: 'DASH'
+    touchDash: 'DASH',
+    floatBreakFree: '⚡ BROKE FREE!',
+    floatMimicSnap: '📦 MIMIC BITE!',
+    floatEnrage: '💢 ENRAGED!',
+    floatLocked: '🎯 LOCKED!',
+    officeThemeTitle: '🎨 Office Interior Theme',
+    officeThemeDesc: 'Changes headquarters walls, flooring & lighting. Grants +15 coziness!',
+    officeThemeEquipped: '✓ ACTIVE',
+    toastOfficeTheme: '🎨 New office theme: "{name}"!',
+    trophyShelfTitle: '🏆 Trophy Shelf ({cnt})',
+    debriefWin1: '💬 {name}: "Awesome run, boss! The ecto-meter is still buzzing!"',
+    debriefWin2: '💬 {name}: "Clean sweep! Coffee on the house?"',
+    debriefFlawless: '💬 {name}: "Not a single scratch! Legendary hunt!"',
+    debriefHurt: '💬 {name}: "Rough fight out there... At least the payout is solid!"',
+    debriefBoss: '💬 {name}: "The City Boss is down! Everyone in town knows our name!"',
+    debriefFail: '💬 {name}: "Brutal mission... Catch your breath and we will get them next time!"'
   },
   es: {
     sec: 's',
@@ -1352,8 +1272,8 @@ const I18N = {
     gameOverCanvas: 'GAME OVER — PUNTOS: {s}',
     toastBreakOn: '☕ ¡Descanso! Los correos se pausan, el equipo sigue.',
     toastBreakOff: '⚡ ¡Fin del descanso!',
-    toastBuyCat: '🐈 ¡Compra primero al gato Barsik en «Oficina»!',
-    toastLaserOn: '🔴 ¡Láser activado! Mueve el ratón y Barsik perseguirá el punto.',
+    toastBuyCat: '🐈 ¡Compra primero al gato {cat} en «Oficina»!',
+    toastLaserOn: '🔴 ¡Láser activado! Mueve el ratón y {cat} perseguirá el punto.',
     toastLaserOff: '🔴 Láser apagado.',
     toastDexOpen: '📖 Bestiario: ¡desbloqueado «{name}»!',
     unknownThreat: '❓ Amenaza desconocida',
@@ -1492,9 +1412,9 @@ const I18N = {
     toastCoffeeBuff: '☕ ¡Café y galletas! +15% velocidad.',
     toastCoffeeAlready: '☕ ¡Ya estás lleno de cafeína!',
     floatPurr: '¡RONRONEO! +5 ❤️',
-    toastCatHappy: '🐈 ¡Barsik está feliz! +5 confort.',
+    toastCatHappy: '🐈 ¡{cat} está feliz! +5 confort.',
     floatScratch: '¡ARAÑAZO! -1 ❤️',
-    toastCatScratch: '🙀 ¡Barsik te arañó! (Juega con el láser [L] para calmarlo)',
+    toastCatScratch: '🙀 ¡{cat} te arañó! (Juega con el láser [L] para calmarlo)',
     ctrlOffice: '<span>WASD</span> — mover &nbsp;|&nbsp; <span>E</span> — PC / consola / terrario / regar &nbsp;|&nbsp; <span>F</span> — gato &nbsp;|&nbsp; <span>L</span> — láser',
     ctrlChase: '<span>WASD</span> — conducir (¡los coches morados están poseídos!) &nbsp;|&nbsp; <span>Ratón + Clic izq.</span> — torreta',
     ctrlPhoto: ' | <span>C / Clic der.</span> — foto 📸',
@@ -1531,10 +1451,10 @@ const I18N = {
     toastNewEm: '🚨 ¡911! {sender}',
     toastNewMail: '📩 Nuevo encargo: {sender}',
     toastRentPaid: '🏠 Alquiler cobrado: -${rent}',
-    toastCatTired: '🐈 ¡Barsik corrió tras el láser (+5 confort) y se durmió!',
-    toastCatBrokePlant: '💥 ¡Barsik rompió una maceta! ¡Limpia con [E]!',
+    toastCatTired: '🐈 ¡{cat} corrió tras el láser (+5 confort) y se durmió!',
+    toastCatBrokePlant: '💥 ¡{cat} rompió una maceta! ¡Limpia con [E]!',
     floatMeow: 'Miau~',
-    toastCatPuddle: '😿 ¡Barsik dejó un charco amarillo! Limpia con [E] o baja el confort (-5/min).',
+    toastCatPuddle: '😿 ¡{cat} dejó un charco amarillo! Limpia con [E] o baja el confort (-5/min).',
     toastSuffocate: '💨 ¡Te asfixias! ¡Corre a la SALIDA!',
     toastBulbReplaced: '💡 ¡Bombilla cambiada!',
     floatNote: '📜 NOTA {cur}/{tot}',
@@ -1581,9 +1501,9 @@ const I18N = {
     dashCd: '⚡ ESQUIVE: {sec}s',
     catPuddleAlert: '😿 ¡CHARCO! [E]',
     catBrokenAlert: '💥 ¡MACETA! [E]',
-    catZoomiesBadge: '⚡ BARSIK: LOCURA',
-    catWantsPetBadge: '🐈 BARSIK [F] / [L]',
-    catSleepBadge: '💤 BARSIK DUERME',
+    catZoomiesBadge: '⚡ {cat}: LOCURA',
+    catWantsPetBadge: '🐈 {cat} [F] / [L]',
+    catSleepBadge: '💤 {cat} DUERME',
     magReadyShort: '📰 FOTOS LISTAS ({n} 📸)',
     evBlackoutName: '🌑 APAGÓN ({sec}s)',
     evSurgeName: '⚡ ECTO-OLEADA ({sec}s)',
@@ -1604,7 +1524,7 @@ const I18N = {
     stGhosts: 'Fantasmas atrapados',
     stFlawless: 'Misiones sin daño',
     stRescued: 'Vecinos salvados',
-    stCatPets: 'Mimos a Barsik',
+    stCatPets: 'Mimos a {cat}',
     stBosses: 'Jefes derrotados',
     stEarned: 'Total ganado',
     stVipDone: 'Encargos VIP',
@@ -1618,12 +1538,30 @@ const I18N = {
     joyAim: 'RAYO',
     joySteer: 'CONDUCIR',
     joyTurret: 'FUEGO',
-    touchDash: 'ESQUIVE'
+    touchDash: 'ESQUIVE',
+    floatBreakFree: '⚡ ¡SE SOLTÓ!',
+    floatMimicSnap: '📦 ¡MORDISCO MÍMICO!',
+    floatEnrage: '💢 ¡FURIA!',
+    floatLocked: '🎯 ¡FIJADO!',
+    officeThemeTitle: '🎨 Estilo interior de oficina',
+    officeThemeDesc: 'Cambia suelo, paredes e iluminación del cuartel. ¡Da +15 de confort!',
+    officeThemeEquipped: '✓ ACTIVO',
+    toastOfficeTheme: '🎨 Nuevo estilo de oficina: «{name}»!',
+    trophyShelfTitle: '🏆 Estante de trofeos ({cnt})',
+    debriefWin1: '💬 {name}: «¡Gran misión, jefe! ¡El ecto-medidor sigue vibrando!»',
+    debriefWin2: '💬 {name}: «¡Trabajo limpio! ¿Un café por cuenta de la casa?»',
+    debriefFlawless: '💬 {name}: «¡Ni un rasguño! ¡Cacería legendaria!»',
+    debriefHurt: '💬 {name}: «Nos dieron duro ahí fuera... ¡Pero la paga vale la pena!»',
+    debriefBoss: '💬 {name}: «¡Jefe de ciudad derrotado! ¡Toda la ciudad habla de nosotros!»',
+    debriefFail: '💬 {name}: «Misión dura... ¡Respira hondo y la próxima será nuestra!»'
   }
 };
 
+const CAT_NAMES = { ru: 'Барсик', en: 'Whiskers', es: 'Michi' };
+function getCatName() { return CAT_NAMES[lang] || 'Барсик'; }
 function t(key, vars = null) {
   let str = (I18N[lang] && I18N[lang][key]) || I18N.ru[key] || key;
+  str = str.replaceAll('{cat}', getCatName());
   if (vars) {
     for (const [k, v] of Object.entries(vars)) str = str.replaceAll(`{${k}}`, v);
   }
@@ -1951,22 +1889,6 @@ function handleActPointerDown(clientX, clientY) {
   else if (activityType === 'SLICER') handleSlicerMove(p.x, p.y);
 }
 actCanvas.addEventListener('mousedown', e => handleActPointerDown(e.clientX, e.clientY));
-actCanvas.addEventListener('touchstart', e => {
-  if (!e.touches.length) return;
-  e.preventDefault();
-  const t0 = e.touches[0];
-  handleActPointerDown(t0.clientX, t0.clientY);
-}, { passive: false });
-actCanvas.addEventListener('touchmove', e => {
-  if (!e.touches.length) return;
-  e.preventDefault();
-  const t0 = e.touches[0];
-  const p = getActMousePos({ clientX: t0.clientX, clientY: t0.clientY });
-  actMouse.x = p.x; actMouse.y = p.y;
-  if (activityType === 'CATCHER') catcher.useMouse = true;
-  if (activityType === 'SLICER' && actMouse.down) handleSlicerMove(p.x, p.y);
-}, { passive: false });
-window.addEventListener('touchend', () => { actMouse.down = false; });
 window.addEventListener('mouseup', () => { actMouse.down = false; });
 function updateTerrarium(dt) {
   for (const t of terra.treats) { t.vy += 480*dt; t.y += t.vy*dt; if (t.y > AH-42) { t.y = AH-42; t.vy = 0; } }
@@ -2519,7 +2441,7 @@ const ACHIEVEMENTS = [
     title:{ ru:'Неуязвимый', en:'Untouchable', es:'Intocable' },
     desc:{ ru:'Закрой 5 выездов без единого потерянного ❤️.', en:'Complete 5 jobs without losing a single ❤️.', es:'Completa 5 encargos sin perder ni un ❤️.' } },
   { id:'cat_lover', icon:'🐈', check: s => s.catPets >= 10,
-    title:{ ru:'Друг Барсика', en:"Barsik's Bestie", es:'Amigo de Barsik' },
+    title:{ ru:'Друг Барсика', en:"Whiskers' Bestie", es:'Amigo de Michi' },
     desc:{ ru:'Погладь офисного кота 10 раз.', en:'Pet your office cat 10 times.', es:'Acaricia al gato de la oficina 10 veces.' } },
   { id:'lifesaver', icon:'🏃', check: s => s.residentsSaved >= 5,
     title:{ ru:'Спасатель МЧС', en:'Lifesaver', es:'Salvavidas' },
@@ -2907,7 +2829,7 @@ const DECOR_ITEMS = [
   { id:'neon', title:{ru:'✨ Вывеска «HAUNT»',en:'✨ "HAUNT" Neon Sign',es:'✨ Cartel «HAUNT»'}, desc:{ru:'Тёплая вывеска на стене офиса.',en:'Warm glowing sign on the office wall.',es:'Letrero luminoso en la pared de la oficina.'}, price:240, cozy:25 },
   { id:'rack', title:{ru:'🎒 Стойка снаряжения',en:'🎒 Gear Rack',es:'🎒 Estante de equipo'}, desc:{ru:'Запасные протонные ранцы для агентов.',en:'Spare proton packs for your agents.',es:'Mochilas de protones de repuesto para agentes.'}, price:260, cozy:25 },
   { id:'desks', title:{ru:'🖥️ 3 Стола для команды',en:'🖥️ 3 Team Desks',es:'🖥️ 3 Mesas de equipo'}, desc:{ru:'Рабочие места для всех трёх сотрудников.',en:'Workstations for your first three agents.',es:'Puestos de trabajo para tus tres agentes.'}, price:320, cozy:30 },
-  { id:'cat', title:{ru:'🐈 Кот Барсик',en:'🐈 Barsik the Cat',es:'🐈 Gato Barsik'}, desc:{ru:'Гладить [F], лазер [L]. Иногда оставляет лужицы — убирай на [E]!',en:'Pet [F], laser [L]. Sometimes leaves puddles — clean with [E]!',es:'Acariciar [F], láser [L]. A veces deja charcos — ¡limpia con [E]!'}, price:280, cozy:35 }
+  { id:'cat', title:{ru:'🐈 Кот Барсик',en:'🐈 Whiskers the Cat',es:'🐈 Gato Michi'}, desc:{ru:'Гладить [F], лазер [L]. Иногда оставляет лужицы — убирай на [E]!',en:'Pet [F], laser [L]. Sometimes leaves puddles — clean with [E]!',es:'Acariciar [F], láser [L]. A veces deja charcos — ¡limpia con [E]!'}, price:280, cozy:35 }
 ];
 
 let ownedDecor = {}, coziness = 0, coffeeBuff = false, catScratchDebuff = false;
@@ -2951,19 +2873,58 @@ function renderDecor() {
     };
     decorGridEl.appendChild(dc);
   }
+  for (const th of OFFICE_THEMES) {
+    if (th.price === 0) continue;
+    const isEq = activeOfficeTheme === th.id;
+    const tc = document.createElement('div'); tc.className = 'shop-card'; tc.style.background = '#f8fafc';
+    tc.innerHTML = `<div><div class="shop-card-top"><div class="shop-title">${t('officeThemeTitle')}: ${loc(th.name)}</div><div class="shop-lvl" style="background:${th.wallIn};color:#fff;">${isEq ? t('officeThemeEquipped') : '$' + th.price}</div></div><div class="shop-desc" style="margin-top:4px;">${t('officeThemeDesc')}</div></div><button class="gba-btn buy-btn" ${(isEq || cash < th.price) ? 'disabled' : ''}>${isEq ? t('officeThemeEquipped') : t('buyPrice', { price: th.price })}</button>`;
+    if (!isEq) {
+      tc.querySelector('.buy-btn').onclick = () => {
+        if (cash >= th.price) {
+          cash -= th.price;
+          activeOfficeTheme = th.id;
+          coziness += 15;
+          cashEl.textContent = cash;
+          renderDecor();
+          saveGame();
+          showToast(t('toastOfficeTheme', { name: loc(th.name) }));
+        }
+      };
+    }
+    decorGridEl.appendChild(tc);
+  }
+  if (officeTrophies.length > 0) {
+    const trCard = document.createElement('div'); trCard.className = 'shop-card'; trCard.style.background = '#fefce8';
+    const iconsHtml = officeTrophies.map(tr => `<span title="${loc(tr.label)}" style="font-size:20px;margin-right:6px;">${tr.icon}</span>`).join('');
+    trCard.innerHTML = `<div><div class="shop-card-top"><div class="shop-title">${t('trophyShelfTitle', { cnt: officeTrophies.length })}</div></div><div style="margin-top:6px;">${iconsHtml}</div></div>`;
+    decorGridEl.appendChild(trCard);
+  }
 }
 
 // --- HR И УСТАЛОСТЬ КОЛЛЕГ ---
 const AGENT_POOL = [
-  { gender:'m', skin:'#fde2c4', hair:'#291811', hairStyle:'short', ru:'Макс', en:'Max', es:'Max' },
-  { gender:'f', skin:'#f8cfa9', hair:'#7c2d12', hairStyle:'long', ru:'Алиса', en:'Alice', es:'Alicia' },
-  { gender:'m', skin:'#8d5524', hair:'#18181b', hairStyle:'buzz', ru:'Димон', en:'Sam', es:'Diego' },
-  { gender:'f', skin:'#e0ac69', hair:'#3b1e08', hairStyle:'ponytail', ru:'Кира', en:'Kira', es:'Kira' },
-  { gender:'m', skin:'#f5cba7', hair:'#b45309', hairStyle:'sidepart', ru:'Олег', en:'Leo', es:'Mateo' },
-  { gender:'f', skin:'#ffdbac', hair:'#eab308', hairStyle:'bob', ru:'Вика', en:'Vicky', es:'Vicky' },
-  { gender:'m', skin:'#c68642', hair:'#1c1917', hairStyle:'short', ru:'Рома', en:'Ryan', es:'Raúl' },
-  { gender:'f', skin:'#6b4423', hair:'#09090b', hairStyle:'long', ru:'Лена', en:'Elena', es:'Elena' }
+  { key:'ag_1', gender:'m', skin:'#fde2c4', hair:'#291811', hairStyle:'short', ru:'Макс', en:'Liam', es:'Mateo' },
+  { key:'ag_2', gender:'f', skin:'#f8cfa9', hair:'#7c2d12', hairStyle:'long', ru:'Алиса', en:'Chloe', es:'Sofía' },
+  { key:'ag_3', gender:'m', skin:'#8d5524', hair:'#18181b', hairStyle:'buzz', ru:'Димон', en:'Noah', es:'Diego' },
+  { key:'ag_4', gender:'f', skin:'#e0ac69', hair:'#3b1e08', hairStyle:'ponytail', ru:'Кира', en:'Maya', es:'Valeria' },
+  { key:'ag_5', gender:'m', skin:'#f5cba7', hair:'#b45309', hairStyle:'sidepart', ru:'Олег', en:'Owen', es:'Carlos' },
+  { key:'ag_6', gender:'f', skin:'#ffdbac', hair:'#eab308', hairStyle:'bob', ru:'Вика', en:'Grace', es:'Lucía' },
+  { key:'ag_7', gender:'m', skin:'#c68642', hair:'#1c1917', hairStyle:'short', ru:'Рома', en:'Ethan', es:'Javier' },
+  { key:'ag_8', gender:'f', skin:'#6b4423', hair:'#09090b', hairStyle:'long', ru:'Лена', en:'Hannah', es:'Camila' },
+  { key:'ag_9', gender:'m', skin:'#e0ac69', hair:'#291811', hairStyle:'sidepart', ru:'Артём', en:'Caleb', es:'Alejandro' },
+  { key:'ag_10', gender:'f', skin:'#fde2c4', hair:'#b45309', hairStyle:'ponytail', ru:'Даша', en:'Nora', es:'Isabella' }
 ];
+function localizeRosterNames() {
+  for (const list of [agents, candidates]) {
+    for (const a of list) {
+      let entry = a.poolKey ? AGENT_POOL.find(p => p.key === a.poolKey) : AGENT_POOL.find(p => p.ru === a.name || p.en === a.name || p.es === a.name);
+      if (entry) {
+        a.poolKey = entry.key;
+        a.name = entry[lang] || entry.ru;
+      }
+    }
+  }
+}
 const SKIN_TONES = ['#fde2c4', '#f8cfa9', '#e0ac69', '#c68642', '#8d5524', '#6b4423'];
 const HAIR_COLORS = ['#291811', '#7c2d12', '#b45309', '#eab308', '#3b1e08', '#18181b'];
 function ensureAgentAppearance(a) {
@@ -2977,7 +2938,7 @@ function ensureAgentAppearance(a) {
   }
   return a;
 }
-const FEMALE_NAMES_SET = new Set(['Алиса','Кира','Вика','Лена','Alice','Kira','Vicky','Elena','Alicia']);
+const FEMALE_NAMES_SET = new Set(['Алиса','Кира','Вика','Лена','Даша','Alice','Chloe','Kira','Maya','Vicky','Grace','Elena','Hannah','Nora','Alicia','Sofía','Valeria','Vicky','Lucía','Elena','Camila','Isabella']);
 function inferGender(a) { return a.gender || (FEMALE_NAMES_SET.has(a.name) ? 'f' : 'm'); }
 const RESIDENT_NAMES = {
   ru:['Николай','Марина','Серёга','Ольга','Денис','Татьяна'],
@@ -3114,7 +3075,7 @@ function refillCandidates() {
       p = AGENT_POOL[Math.floor(Math.random() * AGENT_POOL.length)];
     }
     usedNames.add(p.ru);
-    candidates.push(ensureAgentAppearance({ id: candIdCounter++, name: p[lang] || p.ru, gender: p.gender, skin: p.skin, hair: p.hair, hairStyle: p.hairStyle, ...AGENT_TIERS[i] }));
+    candidates.push(ensureAgentAppearance({ id: candIdCounter++, poolKey: p.key, name: p[lang] || p.ru, gender: p.gender, skin: p.skin, hair: p.hair, hairStyle: p.hairStyle, ...AGENT_TIERS[i] }));
   }
 }
 function getIdleAgent() { return agents.find(a => !a.busy && !(a.restTimer > 0) && !a.resignReason && !a.refused && !a.absent) || null; }
@@ -3321,8 +3282,19 @@ const LAYOUTS = {
 // --- МАГАЗИН ---
 let spareBulbs = 1;
 const UPGRADES_DEF = [
-  { key:'flashlight', title:{ru:'🔦 Фонарь',en:'🔦 Flashlight',es:'🔦 Linterna'}, desc:{ru:'Дальность и ширина луча.',en:'Beam range and width.',es:'Alcance y ancho del haz.'}, levels:[{name:{ru:'Базовый',en:'Basic',es:'Básica'},range:355,cone:0.48,price:0},{name:{ru:'Широкий LED',en:'Wide LED',es:'LED Ancho'},range:435,cone:0.60,price:240},{name:{ru:'Прожектор',en:'Spotlight',es:'Reflector'},range:525,cone:0.72,price:580}] },
-  { key:'pack', title:{ru:'⚡ Ранец / Молния',en:'⚡ Proton Pack',es:'⚡ Mochila de Rayos'}, desc:{ru:'Больше лучей (1→2→3) и выше урон.',en:'More beams (1→2→3) and higher DPS.',es:'Más rayos (1→2→3) y mayor daño.'}, levels:[{name:{ru:'1 Молния',en:'1 Beam',es:'1 Rayo'},dps:56,heatRate:30,range:265,price:0},{name:{ru:'2 Молнии Mk.II',en:'2 Beams Mk.II',es:'2 Rayos Mk.II'},dps:84,heatRate:21,range:305,price:280},{name:{ru:'3 Молнии Mk.III',en:'3 Beams Mk.III',es:'3 Rayos Mk.III'},dps:120,heatRate:14,range:350,price:680}] },
+  { key:'flashlight', title:{ru:'🔦 Фонарь',en:'🔦 Flashlight',es:'🔦 Linterna'}, desc:{ru:'Дальность, ширина луча и рассеивание тьмы.',en:'Beam range, width & darkness piercing.',es:'Alcance, ancho y potencia del haz.'}, levels:[
+    {name:{ru:'Базовый',en:'Basic',es:'Básica'},range:355,cone:0.48,price:0},
+    {name:{ru:'Широкий LED',en:'Wide LED',es:'LED Ancho'},range:435,cone:0.60,price:240},
+    {name:{ru:'Прожектор',en:'Spotlight',es:'Reflector'},range:525,cone:0.72,price:580},
+    {name:{ru:'УФ-Спектр Mk.IV',en:'UV-Spectrum Mk.IV',es:'Espectro UV Mk.IV'},range:610,cone:0.84,price:1150}
+  ] },
+  { key:'pack', title:{ru:'⚡ Бластер и ранец',en:'⚡ Blaster & Pack',es:'⚡ Bláster y Mochila'}, desc:{ru:'Меняет тип ствола, цвет луча, число молний и урон!',en:'Upgrades barrel, beam color, bolt count & DPS!',es:'¡Mejora el cañón, color del rayo, haces y daño!'}, levels:[
+    {name:{ru:'Импульс Mk.I (1 луч)',en:'Pulse Mk.I (1 beam)',es:'Pulso Mk.I (1 rayo)'},dps:56,heatRate:30,range:265,beamA:'#7dd3fc',beamB:'#fef08a',barrel:'#334155',price:0},
+    {name:{ru:'Дуговой Mk.II (2 луча)',en:'Arc Mk.II (2 beams)',es:'Arco Mk.II (2 rayos)'},dps:84,heatRate:21,range:305,beamA:'#38bdf8',beamB:'#fde047',barrel:'#2563eb',price:280},
+    {name:{ru:'Плазма Mk.III (3 луча)',en:'Plasma Mk.III (3 beams)',es:'Plasma Mk.III (3 rayos)'},dps:118,heatRate:15,range:350,beamA:'#c084fc',beamB:'#f472b6',barrel:'#7e22ce',price:680},
+    {name:{ru:'Тесла-Копьё Mk.IV (4 луча)',en:'Tesla Lance Mk.IV (4 beams)',es:'Lanza Tesla Mk.IV (4 rayos)'},dps:155,heatRate:12,range:395,beamA:'#4ade80',beamB:'#fef08a',barrel:'#059669',price:1350},
+    {name:{ru:'Омега-Дезинтегратор (5 лучей)',en:'Omega Disintegrator (5 beams)',es:'Desintegrador Omega (5 rayos)'},dps:205,heatRate:9,range:445,beamA:'#fb7185',beamB:'#fde047',barrel:'#dc2626',price:2400}
+  ] },
   { key:'boots', title:{ru:'🥾 Ботинки',en:'🥾 Boots',es:'🥾 Botas'}, desc:{ru:'Скорость бега и защита от слизи.',en:'Move speed & slime resistance.',es:'Velocidad y resistencia al slime.'}, levels:[{name:{ru:'Кеды',en:'Sneakers',es:'Zapatillas'},speed:225,slimeFactor:0.45,price:0},{name:{ru:'Протектор',en:'Tread Boots',es:'Botas con agarre'},speed:255,slimeFactor:0.85,price:200},{name:{ru:'Спецботинки',en:'Tactical Boots',es:'Botas tácticas'},speed:290,slimeFactor:1.0,price:480}] },
   { key:'armor', title:{ru:'🦺 Бронежилет',en:'🦺 Armor Vest',es:'🦺 Chaleco'}, desc:{ru:'Максимальный запас здоровья.',en:'Increases maximum health.',es:'Aumenta la salud máxima.'}, levels:[{name:{ru:'Комбинезон (3 ❤️)',en:'Jumpsuit (3 ❤️)',es:'Mono (3 ❤️)'},maxHp:3,price:0},{name:{ru:'Жилет (4 ❤️)',en:'Vest (4 ❤️)',es:'Chaleco (4 ❤️)'},maxHp:4,price:320},{name:{ru:'Броня (5 ❤️)',en:'Armor (5 ❤️)',es:'Armadura (5 ❤️)'},maxHp:5,price:750}] },
   { key:'car', title:{ru:'🚐 Автопарк',en:'🚐 Vehicle Fleet',es:'🚐 Flota'}, desc:{ru:'Оплата заказов + скорость в погонях.',en:'Job payout bonus + chase speed.',es:'Más pago por encargo + velocidad en persecución.'}, levels:[{name:{ru:'Универсал',en:'Wagon',es:'Familiar'},mult:1.0,carSpeed:290,carHp:3,color:'#f6b93b',price:0},{name:{ru:'Фургон (+25%)',en:'Van (+25%)',es:'Furgoneta (+25%)'},mult:1.25,carSpeed:340,carHp:4,color:'#60a5fa',price:450},{name:{ru:'Бронеджип (+50%)',en:'Armored SUV (+50%)',es:'Todoterreno (+50%)'},mult:1.5,carSpeed:390,carHp:5,color:'#fb923c',price:1100}] }
@@ -3332,8 +3304,37 @@ const WORK_SUITS = [
   { id:'crimson', name:{ru:'Алый перехватчик',en:'Crimson Interceptor',es:'Interceptor carmesí'}, price:850, suit:'#dc2626', trim:'#fca5a5', accent:'#7f1d1d', visor:'#fde047' },
   { id:'cobalt', name:{ru:'Кобальт-спецназ',en:'Cobalt Spec-Ops',es:'Cobalto táctico'}, price:1350, suit:'#2563eb', trim:'#93c5fd', accent:'#1e3a8a', visor:'#67e8f9' },
   { id:'emerald', name:{ru:'Изумрудный экто-костюм',en:'Emerald Ecto-Suit',es:'Traje ecto-esmeralda'}, price:1900, suit:'#059669', trim:'#6ee7b7', accent:'#064e3b', visor:'#bef264' },
-  { id:'royal', name:{ru:'Королевский аметист',en:'Royal Amethyst',es:'Amatista real'}, price:2600, suit:'#7c3aed', trim:'#f6b93b', accent:'#4c1d95', visor:'#f0abfc' }
+  { id:'royal', name:{ru:'Королевский аметист',en:'Royal Amethyst',es:'Amatista real'}, price:2600, suit:'#7c3aed', trim:'#f6b93b', accent:'#4c1d95', visor:'#f0abfc' },
+  { id:'shadow', name:{ru:'Теневой стелс',en:'Shadow Stealth',es:'Sigilo sombrío'}, price:3200, suit:'#1e293b', trim:'#38bdf8', accent:'#0f172a', visor:'#f43f5e' },
+  { id:'arctic', name:{ru:'Арктический крио-костюм',en:'Arctic Cryo-Suit',es:'Traje crio-ártico'}, price:3900, suit:'#e2e8f0', trim:'#38bdf8', accent:'#334155', visor:'#0284c7' },
+  { id:'gold', name:{ru:'Золотой магнат',en:'Golden Tycoon',es:'Magnate dorado'}, price:5000, suit:'#eab308', trim:'#ffffff', accent:'#713f12', visor:'#ef4444' }
 ];
+const OFFICE_THEMES = [
+  { id:'classic', name:{ru:'Тёплый паркет',en:'Warm Parquet',es:'Parqué cálido'}, price:0, floorA:'#e6c38c', floorB:'#edd09f', line:'#cfa76b', wallOut:'#5c3a21', wallIn:'#8c6239', tint:null },
+  { id:'cyber', name:{ru:'Неоновый лофт',en:'Neon Loft',es:'Loft neón'}, price:650, floorA:'#283044', floorB:'#323c54', line:'#1e2536', wallOut:'#0f172a', wallIn:'#38bdf8', tint:'rgba(56, 189, 248, 0.08)' },
+  { id:'library', name:{ru:'Дубовый кабинет',en:'Oak Manor',es:'Despacho de roble'}, price:1100, floorA:'#7c4d2b', floorB:'#8f5b36', line:'#5c361c', wallOut:'#3b1e08', wallIn:'#b45309', tint:'rgba(251, 191, 36, 0.09)' },
+  { id:'lab', name:{ru:'Секретная лаборатория',en:'Secret Lab',es:'Laboratorio secreto'}, price:1750, floorA:'#cbd5e1', floorB:'#e2e8f0', line:'#94a3b8', wallOut:'#1e293b', wallIn:'#10b981', tint:'rgba(16, 185, 129, 0.08)' }
+];
+let activeOfficeTheme = 'classic';
+let officeTrophies = [];
+function getOfficeThemeDef(id) { return OFFICE_THEMES.find(th => th.id === (id || activeOfficeTheme)) || OFFICE_THEMES[0]; }
+function getOfficeFloorPattern(id) {
+  const th = getOfficeThemeDef(id);
+  if (!th._pat) {
+    th._pat = makePattern(40, g => {
+      g.fillStyle = th.floorA; g.fillRect(0,0,40,40);
+      g.fillStyle = th.floorB; g.fillRect(0,0,40,18); g.fillRect(20,20,20,18);
+      g.fillStyle = th.line; g.fillRect(0,18,40,2); g.fillRect(0,38,40,2); g.fillRect(18,20,2,18);
+    });
+  }
+  return th._pat;
+}
+function awardOfficeTrophy(icon, labelObj) {
+  const key = icon + '_' + (labelObj.ru || labelObj);
+  if (!officeTrophies.some(tr => tr.key === key)) {
+    officeTrophies.push({ key, icon, label: labelObj });
+  }
+}
 let activeSuit = 'standard';
 function getSuitDef(id) { return WORK_SUITS.find(s => s.id === (id || activeSuit)) || WORK_SUITS[0]; }
 function getSuitTotalCost(basePrice) { return basePrice * (1 + agents.length); }
@@ -3383,7 +3384,7 @@ let playerName='', tutorialDone=false, cash=260, completedOrders=0, shake=0, sta
 let currentOrder=null, currentLayout=LAYOUTS.studio, ROOM_W=OFFICE_W, ROOM_H=OFFICE_H;
 
 function saveGame() {
-  try { localStorage.setItem('haunt_control_v4', JSON.stringify({ playerName, tutorialDone, cash, rating, completedOrders, cityIdx, cityNotes, cityBossDefeated, officeOwned, rentTimer, salaryTimer, agencyToxicity, extraDesks, freshPhotos, magazineTimer, spareBulbs, coziness, brokenPlantIdx, catPuddles, discoveredGhosts, agencyStats, clientReviews, upgrades, activeSuit, ownedDecor, agents: agents.map(a=>({...a,busy:false,timer:0,order:null})) })); } catch(e){}
+  try { localStorage.setItem('haunt_control_v4', JSON.stringify({ playerName, tutorialDone, cash, rating, completedOrders, cityIdx, cityNotes, cityBossDefeated, officeOwned, rentTimer, salaryTimer, agencyToxicity, extraDesks, freshPhotos, magazineTimer, spareBulbs, coziness, brokenPlantIdx, catPuddles, discoveredGhosts, agencyStats, clientReviews, upgrades, activeSuit, activeOfficeTheme, officeTrophies, ownedDecor, agents: agents.map(a=>({...a,busy:false,timer:0,order:null})) })); } catch(e){}
 }
 function loadGame() {
   try {
@@ -3391,7 +3392,7 @@ function loadGame() {
     const d = JSON.parse(raw);
     playerName=d.playerName||''; tutorialDone=!!d.tutorialDone; cash=d.cash??cash; rating=d.rating??rating; completedOrders=d.completedOrders??0;
     cityIdx=d.cityIdx??0; cityNotes=d.cityNotes??0; spareBulbs=d.spareBulbs??1; coziness=d.coziness??0; brokenPlantIdx=d.brokenPlantIdx??-1;
-    if (d.discoveredGhosts) discoveredGhosts=d.discoveredGhosts; if (d.agencyStats) Object.assign(agencyStats, d.agencyStats); if (Array.isArray(d.clientReviews)) clientReviews=d.clientReviews; if (d.upgrades) upgrades=d.upgrades; if (d.activeSuit && WORK_SUITS.some(s=>s.id===d.activeSuit)) activeSuit=d.activeSuit; if (d.ownedDecor) ownedDecor=d.ownedDecor;
+    if (d.discoveredGhosts) discoveredGhosts=d.discoveredGhosts; if (d.agencyStats) Object.assign(agencyStats, d.agencyStats); if (Array.isArray(d.clientReviews)) clientReviews=d.clientReviews; if (d.upgrades) upgrades=d.upgrades; if (d.activeSuit && WORK_SUITS.some(s=>s.id===d.activeSuit)) activeSuit=d.activeSuit; if (d.activeOfficeTheme && OFFICE_THEMES.some(th=>th.id===d.activeOfficeTheme)) activeOfficeTheme=d.activeOfficeTheme; if (Array.isArray(d.officeTrophies)) officeTrophies=d.officeTrophies; if (d.ownedDecor) ownedDecor=d.ownedDecor;
     if (d.agents) agents = d.agents.map(a => ensureAgentAppearance({ ...a, gender: inferGender(a), morale: a.morale ?? 80, quitCd: a.quitCd ?? (85+Math.random()*55), giftCd: a.giftCd||0, resignReason: a.resignReason||null, refused: !!a.refused, absent: !!a.absent, absentTimer: a.absentTimer||0, trips: a.trips||0, restTimer: a.restTimer||0 }));
     agencyToxicity = d.agencyToxicity ?? 0;
     if (Array.isArray(d.catPuddles)) catPuddles = d.catPuddles;
@@ -3587,7 +3588,7 @@ const player = { x:410, y:260, r:16, angle:-Math.PI/2, hp:3, maxHp:3, invuln:0, 
 let walls=[], furniture=[], fireZones=[], projectiles=[], ghosts=[], slimes=[], bloodTrails=[], particles=[], floatingTexts=[], dashTrails=[];
 let levelNote=null, rift=null, resident=null, rival=null, fireSpreadTimer=8;
 let huntEvent = { type: null, timer: 0, nextCd: 16 };
-let runStartHp = 3, officeSkitCd = 28;
+let runStartHp = 3, officeSkitCd = 28, hitstopTimer = 0, lastRunOutcome = null;
 const INDOOR_LAYOUTS = new Set(['studio', 'gym', 'mall', 'basement', 'apartments', 'burning', 'museum', 'hotel']);
 const sectorState = { active: false, sectorNum: 1, clearedCount: 0, frontierRadius: 340, nextSectorDist: 420, totalRewardEarned: 0 };
 
@@ -3719,7 +3720,33 @@ function startOrder(order) {
   }
   setMusicScene(order.isCityBoss ? 'boss' : ((order.isEmergency || order.isFallen || currentLayout.hasFire) ? 'emergency' : 'hunt'));
 }
-backBtn.onclick = () => { coffeeBuff=false; coffeeBadge.style.display='none'; enterOffice(); };
+backBtn.onclick = () => {
+  coffeeBuff = false;
+  coffeeBadge.style.display = 'none';
+  const outcome = lastRunOutcome;
+  lastRunOutcome = null;
+  enterOffice();
+  if (outcome && !outcome.isTutorial && agents.length > 0) {
+    const present = agents.filter(a => !a.busy && !a.absent);
+    if (present.length > 0) {
+      const speaker = present[Math.floor(Math.random() * present.length)];
+      const dIdx = agents.indexOf(speaker);
+      const desk = TEAM_DESKS[dIdx] || OFFICE_DESK;
+      let key = 'debriefWin1';
+      if (outcome.failed) key = 'debriefFail';
+      else if (outcome.isBoss) key = 'debriefBoss';
+      else if (outcome.flawless) key = 'debriefFlawless';
+      else if (outcome.hurt) key = 'debriefHurt';
+      else if (Math.random() < 0.5) key = 'debriefWin2';
+      setTimeout(() => {
+        if (state === 'OFFICE_WALK') {
+          floatingTexts.push({ x: desk.x + 58, y: desk.y - 36, text: '💬', color: '#fde68a', life: 1.8 });
+          showToast(t(key, { name: speaker.name }));
+        }
+      }, 450);
+    }
+  }
+};
 
 function circleRectCollide(cx,cy,cr,rx,ry,rw,rh){ const x=Math.max(rx,Math.min(cx,rx+rw)), y=Math.max(ry,Math.min(cy,ry+rh)); return (cx-x)*(cx-x)+(cy-y)*(cy-y)<cr*cr; }
 function segmentIntersectsRect(x1,y1,x2,y2,rx,ry,rw,rh){ let t0=0,t1=1,dx=x2-x1,dy=y2-y1; for(const[p,q]of[[-dx,x1-rx],[dx,rx+rw-x1],[-dy,y1-ry],[dy,ry+rh-y1]]){ if(p===0){if(q<0)return false;}else{const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r;}else{if(r<t0)return false;if(r<t1)t1=r;}}} return t0<=t1; }
@@ -3748,6 +3775,7 @@ function damagePlayer(amt,px=player.x,py=player.y){
     overlayReviewEl.className = 'review-box bad';
     overlayReviewEl.innerHTML = `<strong>${t('reviewFailHeader', { stars: rv.stars })}</strong> ${rv.text}`;
     overlayReviewEl.style.display = 'block';
+    lastRunOutcome = { failed: true, isTutorial: !!(currentOrder && currentOrder.isTutorial) };
     saveGame();
     overlay.style.display='flex';
   }
@@ -3784,9 +3812,7 @@ function findAmbushSpot(){
 function updateChase(dt){
   const cs=getStat('car'), ps=getStat('pack'); if(player.invuln>0)player.invuln-=dt; chase.roadOffset=(chase.roadOffset+460*dt)%60;
   let mx=0,my=0; if(keys['KeyA']||keys['ArrowLeft'])mx-=1; if(keys['KeyD']||keys['ArrowRight'])mx+=1; if(keys['KeyW']||keys['ArrowUp'])my-=1; if(keys['KeyS']||keys['ArrowDown'])my+=1;
-  if (touchInput.moveActive && (Math.abs(touchInput.mx) > 0.08 || Math.abs(touchInput.my) > 0.08)) {
-    mx = touchInput.mx; my = touchInput.my;
-  } else if(mx&&my){mx*=0.707;my*=0.707;}
+  if(mx&&my){mx*=0.707;my*=0.707;}
   const spd=cs.carSpeed*(coffeeBuff?1.15:1);
   chase.car.x=Math.max(ROAD_LEFT+28,Math.min(ROAD_RIGHT-28,chase.car.x+mx*spd*dt)); chase.car.y=Math.max(220,Math.min(H-50,chase.car.y+my*spd*dt));
   chase.car.angle=Math.atan2(mouse.y-chase.car.y,mouse.x-chase.car.x);
@@ -4037,7 +4063,10 @@ function update(dt) {
           else {
             const r=Math.random();
             if (r<0.18) { officeCat.state='ZOOMIES'; officeCat.timer=7+Math.random()*23; const a=Math.random()*6.28; officeCat.vx=Math.cos(a)*270; officeCat.vy=Math.sin(a)*270; }
-            else if (r<0.43) { officeCat.state='SLEEP'; officeCat.timer=6+Math.random()*8; officeCat.vx=0; officeCat.vy=0; }
+            else if (r<0.43) {
+              officeCat.state='SLEEP'; officeCat.timer=6+Math.random()*8; officeCat.vx=0; officeCat.vy=0;
+              if (ownedDecor.rug) { officeCat.x = 340 + Math.random() * 140; officeCat.y = 265 + Math.random() * 60; }
+            }
             else if (r<0.65) { officeCat.state='IDLE'; officeCat.timer=2+Math.random()*3; officeCat.vx=0; officeCat.vy=0; }
             else { officeCat.state='WALK'; officeCat.timer=2.5+Math.random()*3.5; const a=Math.random()*6.28; officeCat.vx=Math.cos(a)*52; officeCat.vy=Math.sin(a)*52; }
           }
@@ -4084,12 +4113,7 @@ function update(dt) {
     const dxD=mouse.x-W/2, dyD=mouse.y-H/2; if(Math.hypot(dxD,dyD)>4)player.angle=Math.atan2(dyD,dxD);
     let fw=0, st=0; if(keys['KeyW']||keys['ArrowUp'])fw+=1; if(keys['KeyS']||keys['ArrowDown'])fw-=1; if(keys['KeyD']||keys['ArrowRight'])st+=1; if(keys['KeyA']||keys['ArrowLeft'])st-=1;
     let mx=0, my=0;
-    if (touchInput.moveActive && (Math.abs(touchInput.mx) > 0.08 || Math.abs(touchInput.my) > 0.08)) {
-      mx = touchInput.mx; my = touchInput.my;
-      if (!touchInput.aimActive) player.angle = Math.atan2(my, mx);
-    } else if (fw || st) {
-      const c=Math.cos(player.angle),s=Math.sin(player.angle); mx=fw*c-st*s; my=fw*s+st*c;
-    }
+    if (fw || st) { const c=Math.cos(player.angle),s=Math.sin(player.angle); mx=fw*c-st*s; my=fw*s+st*c; }
     if(mx||my){ let l=Math.hypot(mx,my)||1; const nx=player.x+(mx/l)*230*dt; if(!blockedForPlayer(nx,player.y))player.x=nx; const ny=player.y+(my/l)*230*dt; if(!blockedForPlayer(player.x,ny))player.y=ny; }
     for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1);}
     for(let i=floatingTexts.length-1;i>=0;i--){const f=floatingTexts[i];f.y-=30*dt;f.life-=dt;if(f.life<=0)floatingTexts.splice(i,1);}
@@ -4148,13 +4172,7 @@ function update(dt) {
   const inS = slimes.some(s=>Math.hypot(player.x-s.x,player.y-s.y)<s.r+player.r*0.6);
   let fw=0,st=0; if(keys['KeyW']||keys['ArrowUp'])fw+=1; if(keys['KeyS']||keys['ArrowDown'])fw-=1; if(keys['KeyD']||keys['ArrowRight'])st+=1; if(keys['KeyA']||keys['ArrowLeft'])st-=1;
   const c=Math.cos(player.angle),s=Math.sin(player.angle);
-  let dx=0, dy=0;
-  if (touchInput.moveActive && (Math.abs(touchInput.mx) > 0.08 || Math.abs(touchInput.my) > 0.08)) {
-    dx = touchInput.mx; dy = touchInput.my;
-    if (!touchInput.aimActive) player.angle = Math.atan2(dy, dx);
-  } else {
-    dx = fw*c - st*s; dy = fw*s + st*c;
-  }
+  let dx = fw*c - st*s, dy = fw*s + st*c;
   let dl=Math.hypot(dx,dy); if(dl>0){dx/=dl;dy/=dl;}
   if(keys['Space']&&player.dashCd<=0&&player.dashTimer<=0){playSfx('dash', 0.65);player.dashTimer=0.16;player.dashCd=1.05;player.dashVx=dl>0?dx*650:c*650;player.dashVy=dl>0?dy*650:s*650;spawnParticles(player.x,player.y,'#f6b93b',10);}
   let mvx=0,mvy=0;
@@ -4172,7 +4190,18 @@ function update(dt) {
   if(firing&&rift){ const rx=rift.x-player.x,ry=rift.y-player.y,d=Math.hypot(rx,ry); let df=Math.atan2(ry,rx)-player.angle; while(df>Math.PI)df-=6.28; while(df<-Math.PI)df+=6.28; if(d<packStat.range&&Math.abs(df)<0.4&&hasLineOfSight(player.x,player.y,rift.x,rift.y)){rift.hp-=effectiveDps*dt;if(rift.hp<=0){playSfx('ghostCatch', 0.7);spawnParticles(rift.x,rift.y,'#b583d1',26);cash+=100;cashEl.textContent=cash;agencyStats.totalEarned+=100;floatingTexts.push({x:rift.x,y:rift.y,text:t('floatRiftClosed'),color:'#e9d5ff',life:1.3});rift=null;}} }
   if(firing){
     if(player.targetGhost){ const g=player.targetGhost; if(!ghosts.includes(g)||g.hidden||Math.hypot(g.x-player.x,g.y-player.y)>packStat.range*1.25||!hasLineOfSight(player.x,player.y,g.x,g.y))player.targetGhost=null; }
-    if(!player.targetGhost){ let best=null,bd=packStat.range; for(const g of ghosts){ if(g.hidden)continue; const gx=g.x-player.x,gy=g.y-player.y,d=Math.hypot(gx,gy); if(d<bd&&hasLineOfSight(player.x,player.y,g.x,g.y)){let df=Math.atan2(gy,gx)-player.angle;while(df>Math.PI)df-=6.28;while(df<-Math.PI)df+=6.28;if(Math.abs(df)<0.4){best=g;bd=d;}} } player.targetGhost=best; }
+    if(!player.targetGhost){
+      let best=null,bd=packStat.range;
+      for(const g of ghosts){ if(g.hidden||g.dormant)continue; const gx=g.x-player.x,gy=g.y-player.y,d=Math.hypot(gx,gy); if(d<bd&&hasLineOfSight(player.x,player.y,g.x,g.y)){let df=Math.atan2(gy,gx)-player.angle;while(df>Math.PI)df-=6.28;while(df<-Math.PI)df+=6.28;if(Math.abs(df)<0.4){best=g;bd=d;}} }
+      if (best) {
+        player.targetGhost = best;
+        best.struggleTimer = 0;
+        playSfx('laserClick', 0.8);
+        shake = Math.max(shake, 4.5);
+        spawnParticles(best.x, best.y, '#7dd3fc', 10);
+        floatingTexts.push({ x: best.x, y: best.y - best.r - 12, text: t('floatLocked'), color: '#7dd3fc', life: 0.65 });
+      }
+    }
   }
 
   for(let i=ghosts.length-1;i>=0;i--){
@@ -4194,13 +4223,39 @@ function update(dt) {
     }
     if(g.type==='mimic'){
       g.lit=isInFlashlight(g.x,g.y)||player.targetGhost===g;
-      if(player.targetGhost===g){if(g.disguised){g.disguised=false;discoverGhost('mimic');}shake=Math.max(shake,3);g.hp-=effectiveDps*dt;g.vx+=(gx/dist*160+Math.cos(g.wobble*2.5)*140)*dt*3;g.vy+=(gy/dist*160+Math.sin(g.wobble*2.5)*140)*dt*3;if(g.hp<=0){playSfx('ghostCatch', 0.7);cash+=g.reward;cashEl.textContent=cash;agencyStats.ghostsCaught++;agencyStats.totalEarned+=g.reward;ghosts.splice(i,1);player.targetGhost=null;ghostsEl.textContent=ghosts.length;continue;}}
+      if(player.targetGhost===g){
+        if(g.disguised){g.disguised=false;discoverGhost('mimic');shake=Math.max(shake,7);spawnParticles(g.x,g.y,'#f59e0b',14);}
+        g.struggleTimer = (g.struggleTimer || 0) + dt;
+        g.snapCd = (g.snapCd || 1.1) - dt;
+        shake=Math.max(shake,3.5);
+        g.hp-=effectiveDps*dt;
+        if (g.snapCd <= 0) {
+          g.snapCd = 1.45;
+          g.vx = (-gx/dist)*390;
+          g.vy = (-gy/dist)*390;
+          floatingTexts.push({x:g.x,y:g.y-22,text:t('floatMimicSnap'),color:'#fbbf24',life:0.8});
+        } else {
+          g.vx+=(gx/dist*130+Math.cos(g.wobble*3.2)*190)*dt*3;
+          g.vy+=(gy/dist*130+Math.sin(g.wobble*3.2)*190)*dt*3;
+        }
+        if (dist < g.r + player.r + 6) damagePlayer(1, g.x, g.y);
+        if (g.struggleTimer >= 1.75 && g.hp > 0) {
+          g.struggleTimer = 0;
+          player.targetGhost = null;
+          g.vx = (gx/dist)*340;
+          g.vy = (gy/dist)*340;
+          shake = Math.max(shake, 6);
+          spawnParticles(g.x, g.y, '#fde047', 12);
+          floatingTexts.push({x:g.x,y:g.y-24,text:t('floatBreakFree'),color:'#fde047',life:0.85});
+        }
+        if(g.hp<=0){playSfx('ghostCatch', 0.75);hitstopTimer=0.045;shake=Math.max(shake,7);spawnParticles(g.x,g.y,'#f59e0b',22);cash+=g.reward;cashEl.textContent=cash;agencyStats.ghostsCaught++;agencyStats.totalEarned+=g.reward;ghosts.splice(i,1);player.targetGhost=null;ghostsEl.textContent=ghosts.length;continue;}
+      }
       else if(g.disguised){if(!g.lit&&dist<340){g.vx=(-gx/dist)*68;g.vy=(-gy/dist)*68;}else{g.vx*=0.8;g.vy*=0.8;}g.atkCd-=dt;if(dist<44&&g.atkCd<=0){damagePlayer(1);g.atkCd=1.6;discoverGhost('mimic');}}
       else{g.vx+=(gx/dist)*420*dt;g.vy+=(gy/dist)*420*dt;}
-      const ms=g.disguised?72:245,s=Math.hypot(g.vx,g.vy);if(s>ms){g.vx=g.vx/s*ms;g.vy=g.vy/s*ms;} g.x=Math.max(36,Math.min(ROOM_W-36,g.x+g.vx*dt)); g.y=Math.max(36,Math.min(ROOM_H-36,g.y+g.vy*dt)); continue;
+      const ms=g.disguised?72:265,s=Math.hypot(g.vx,g.vy);if(s>ms){g.vx=g.vx/s*ms;g.vy=g.vy/s*ms;} g.x=Math.max(36,Math.min(ROOM_W-36,g.x+g.vx*dt)); g.y=Math.max(36,Math.min(ROOM_H-36,g.y+g.vy*dt)); continue;
     }
     if(g.type==='cityboss'){
-      g.lit=true; if(player.targetGhost===g){shake=Math.max(shake,3.5);g.hp-=effectiveDps*dt;if(g.hp<=0){playSfx('ghostCatch', 0.75);agencyStats.ghostsCaught++;spawnParticles(g.x,g.y,'#f6b93b',45);ghosts.splice(i,1);player.targetGhost=null;ghostsEl.textContent=ghosts.length;continue;}}
+      g.lit=true; if(player.targetGhost===g){shake=Math.max(shake,3.5);g.hp-=effectiveDps*dt;if(g.hp<=0){playSfx('ghostCatch', 0.8);hitstopTimer=0.11;shake=Math.max(shake,14);agencyStats.ghostsCaught++;spawnParticles(g.x,g.y,'#f6b93b',45);ghosts.splice(i,1);player.targetGhost=null;ghostsEl.textContent=ghosts.length;continue;}}
       if (!g.phase2 && cityIdx >= 1 && g.hp > 0 && g.hp <= g.maxHp * 0.30) {
         g.phase2 = true;
         shake = Math.max(shake, 11);
@@ -4229,7 +4284,24 @@ function update(dt) {
       g.x=Math.max(32,Math.min(ROOM_W-32,g.x+g.vx*dt)); g.y=Math.max(32,Math.min(ROOM_H-32,g.y+g.vy*dt)); continue;
     }
     g.lit=isInFlashlight(g.x,g.y)||player.targetGhost===g; if(g.lit)discoverGhost(g.type);
-    if(player.targetGhost===g){ if(g.type==='polter'&&g.targetFurniture){g.targetFurniture.targetedBy=null;g.targetFurniture=null;g.chargeTimer=0;} shake=Math.max(shake,3); g.hp-=effectiveDps*dt; g.vx+=(-gx/dist*125+Math.cos(g.wobble*2)*100)*dt*3; g.vy+=(-gy/dist*125+Math.sin(g.wobble*2)*100)*dt*3; if(g.hp<=0){playSfx('ghostCatch', 0.7);cash+=g.reward;cashEl.textContent=cash;agencyStats.ghostsCaught++;agencyStats.totalEarned+=g.reward;ghosts.splice(i,1);player.targetGhost=null;ghostsEl.textContent=ghosts.length;continue;} }
+    if(player.targetGhost===g){
+      if(g.type==='polter'&&g.targetFurniture){g.targetFurniture.targetedBy=null;g.targetFurniture=null;g.chargeTimer=0;}
+      g.struggleTimer = (g.struggleTimer || 0) + dt;
+      shake=Math.max(shake,3.5);
+      g.hp-=effectiveDps*dt;
+      g.vx+=(-gx/dist*135+Math.cos(g.wobble*2.6)*145)*dt*3;
+      g.vy+=(-gy/dist*135+Math.sin(g.wobble*2.6)*145)*dt*3;
+      if (g.struggleTimer >= 1.9 && g.hp > 0) {
+        g.struggleTimer = 0;
+        player.targetGhost = null;
+        g.vx = (gx/dist)*310;
+        g.vy = (gy/dist)*310;
+        shake = Math.max(shake, 5.5);
+        spawnParticles(g.x, g.y, '#facc15', 10);
+        floatingTexts.push({x:g.x,y:g.y-24,text:t('floatBreakFree'),color:'#fde047',life:0.8});
+      }
+      if(g.hp<=0){playSfx('ghostCatch', 0.75);hitstopTimer=0.04;shake=Math.max(shake,6.5);spawnParticles(g.x,g.y,g.type==='polter'?'#c084fc':'#4ade80',20);cash+=g.reward;cashEl.textContent=cash;agencyStats.ghostsCaught++;agencyStats.totalEarned+=g.reward;ghosts.splice(i,1);player.targetGhost=null;ghostsEl.textContent=ghosts.length;continue;}
+    }
     else if(g.type==='slime'){ if(g.tongueAnim>0)g.tongueAnim-=dt; if(completedOrders>=2){g.tongueCd-=dt;if(g.tongueCd<=0&&dist<115&&hasLineOfSight(g.x,g.y,player.x,player.y)){g.tongueCd=2.8;g.tongueAnim=0.25;damagePlayer(1);}} if(g.lit){g.vx+=(gx/dist)*300*dt;g.vy+=(gy/dist)*300*dt;g.slimeTimer-=dt;if(g.slimeTimer<=0){slimes.push({x:g.x,y:g.y,r:22,life:9});g.slimeTimer=1.8;}} else if(!repB){g.vx+=(Math.random()-0.5)*140*dt;g.vy+=(Math.random()-0.5)*140*dt;} }
     else if(g.type==='polter'){ if(g.targetFurniture){g.vx*=0.9;g.vy*=0.9;g.chargeTimer-=dt;if(!furniture.includes(g.targetFurniture))g.targetFurniture=null;else if(g.chargeTimer<=0){const f=g.targetFurniture,fx=f.x+f.w/2,fy=f.y+f.h/2,a=Math.atan2(player.y-fy,player.x-fx);projectiles.push({x:fx,y:fy,w:f.w*0.85,h:f.h*0.85,color:f.pal.fill,vx:Math.cos(a)*430,vy:Math.sin(a)*430,rot:0,vrot:7});furniture=furniture.filter(x=>x!==f);g.targetFurniture=null;g.attackCd=3.2;}} else{if(!repB){g.vx+=(Math.random()-0.5)*160*dt;g.vy+=(Math.random()-0.5)*160*dt;}g.attackCd-=dt;if(g.attackCd<=0&&dist<440&&hasLineOfSight(g.x,g.y,player.x,player.y)&&furniture.length>0){let bf=null,bd=300;for(const f of furniture){if(f.targetedBy)continue;const d=Math.hypot(f.x+f.w/2-g.x,f.y+f.h/2-g.y);if(d<bd){bf=f;bd=d;}}if(bf){bf.targetedBy=g;g.targetFurniture=bf;g.chargeTimer=1.05;}else g.attackCd=1;}} }
     const ms=g.lit?175:85,sp=Math.hypot(g.vx,g.vy);if(sp>ms){g.vx=g.vx/sp*ms;g.vy=g.vy/sp*ms;}
@@ -4303,7 +4375,7 @@ function update(dt) {
 
   if (!sectorState.active && ghosts.length===0&&!rift&&currentOrder&&state==='PLAYING') {
     state='CLEAR'; huntEvent.type=null; updateBeamSound(false); playSfx('win', 0.75); const bonus=Math.round(currentOrder.baseBonus*getStat('car').mult); cash+=bonus; cashEl.textContent=cash; agencyStats.totalEarned+=bonus;
-    if (currentOrder.isTutorial) { tutorialDone=true; overlayReviewEl.style.display='none'; overlayTitle.textContent=t('clearTutTitle'); overlayText.textContent=t('clearTutText',{name:playerName,bonus}); }
+    if (currentOrder.isTutorial) { tutorialDone=true; lastRunOutcome={isTutorial:true}; overlayReviewEl.style.display='none'; overlayTitle.textContent=t('clearTutTitle'); overlayText.textContent=t('clearTutText',{name:playerName,bonus}); }
     else {
       const flawless = player.hp >= runStartHp;
       if (flawless) agencyStats.flawlessRuns++;
@@ -4313,9 +4385,14 @@ function update(dt) {
       overlayReviewEl.className = 'review-box' + (rv.bad ? ' bad' : '');
       overlayReviewEl.innerHTML = `<strong>${t('reviewHeader', { stars: rv.stars })}</strong> ${rv.text}`;
       overlayReviewEl.style.display = 'block';
+      lastRunOutcome = { failed: false, isTutorial: false, isBoss: !!currentOrder.isCityBoss, flawless, hurt: player.hp < runStartHp };
+      if (currentOrder.isVip) awardOfficeTrophy('💎', { ru:'VIP-кристалл', en:'VIP Crystal', es:'Cristal VIP' });
+      if (currentLayout.hasFire) awardOfficeTrophy('🔥', { ru:'Каска пожарного', en:'Fire Helmet', es:'Casco ignífugo' });
       if (currentOrder.isCityBoss) {
         agencyStats.bossesDefeated++;
-        const oc = loc(CITIES[Math.min(cityIdx, CITIES.length - 1)].name);
+        const cObj = CITIES[Math.min(cityIdx, CITIES.length - 1)];
+        const oc = loc(cObj.name);
+        awardOfficeTrophy('👑', cObj.bossName);
         cityBossDefeated = true; updateCityUI(); updateRelocateUI();
         overlayTitle.textContent = t('clearBossTitle');
         overlayText.textContent = cityIdx < CITIES.length - 1
@@ -4337,8 +4414,15 @@ function drawLightningBeam(x1,y1,x2,y2,locked){
   for(let b=0;b<cnt;b++){
     const sp=cnt===1?0:(b-(cnt-1)/2), wv=Math.sin(now*1.1+b*2.2)*(locked?22:12)+sp*14, pts=[];
     for(let i=0;i<=12;i++){ const t=i/12, arc=Math.sin(t*Math.PI)*wv, j=(i===0||i===12)?0:(Math.random()-0.5)*(locked?14:6); pts.push([x1+dx*t+nx*(arc+j),y1+dy*t+ny*(arc+j)]); }
+    const pk = getStat('pack');
     ctx.strokeStyle='#1e3a8a'; ctx.lineWidth=iw+4; ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); for(const p of pts)ctx.lineTo(p[0],p[1]); ctx.stroke();
-    ctx.strokeStyle=locked?(b%2===0?'#7dd3fc':'#fef08a'):'#bae6fd'; ctx.lineWidth=iw; ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); for(const p of pts)ctx.lineTo(p[0],p[1]); ctx.stroke();
+    ctx.strokeStyle=locked?(b%2===0?(pk.beamA||'#7dd3fc'):(pk.beamB||'#fef08a')):'#bae6fd'; ctx.lineWidth=iw; ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); for(const p of pts)ctx.lineTo(p[0],p[1]); ctx.stroke();
+  }
+  if (locked) {
+    const flR = 8 + Math.sin(now * 4) * 3;
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.75)';
+    ctx.beginPath(); ctx.arc(x2, y2, flR, 0, 6.28); ctx.fill();
+    ctx.beginPath(); ctx.arc(x1, y1, flR * 0.65, 0, 6.28); ctx.fill();
   }
   ctx.restore();
 }
@@ -4454,7 +4538,14 @@ function drawGbaGhost(g){
     ctx.fillStyle=INK; ctx.beginPath(); ctx.arc(-5.5,-3,2.3,0,6.28); ctx.arc(6.5,-3,2.3,0,6.28); ctx.fill();
   }
 
-  if(g.hp<g.maxHp||isB){const bw=isB?72:44;ctx.fillStyle=INK;ctx.fillRect(-bw/2,-g.r-20,bw,7);ctx.fillStyle=isB?'#ff6b6b':'#38bdf8';ctx.fillRect(-bw/2+1.5,-g.r-18.5,(bw-3)*(isB?g.hp/g.maxHp:1-g.hp/g.maxHp),4);}
+  const isStruggling = (g.struggleTimer || 0) > 1.05;
+  if (isStruggling || g.phase2) {
+    const pulseR = g.r + 6 + Math.sin(performance.now() * 0.035) * 4;
+    ctx.strokeStyle = g.phase2 ? '#ef4444' : '#fde047';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, 0, pulseR, 0, 6.28); ctx.stroke();
+  }
+  if(g.hp<g.maxHp||isB){const bw=isB?72:44;ctx.fillStyle=INK;ctx.fillRect(-bw/2,-g.r-20,bw,7);ctx.fillStyle=(isB||isStruggling)?'#ff6b6b':'#38bdf8';ctx.fillRect(-bw/2+1.5,-g.r-18.5,(bw-3)*(isB?g.hp/g.maxHp:1-g.hp/g.maxHp),4);}
   ctx.restore(); if(isB&&g.bossLabel)drawGbaText(loc(g.bossLabel),g.x,g.y-g.r-28,'#fde68a',11.5);
 }
 function drawColleagueSprite(x, y, name, color, tag, tagColor, isBusy = false, agObj = null) {
@@ -4571,7 +4662,7 @@ function drawGbaPlayer(x,y,a,sn=false){
   ctx.beginPath(); ctx.moveTo(-6, -10); ctx.lineTo(-6, 10); ctx.stroke();
 
   // Бластер-ловитель призраков (в правой руке)
-  ctx.fillStyle='#334155'; ctx.strokeStyle='#0f172a'; ctx.lineWidth=2.2;
+  ctx.fillStyle=getStat('pack').barrel||'#334155'; ctx.strokeStyle='#0f172a'; ctx.lineWidth=2.2;
   ctx.beginPath(); ctx.roundRect(10, 5.5, 16, 6.5, 2.5); ctx.fill(); ctx.stroke();
   // Жёлто-чёрная полоска и синий индикатор на стволе
   ctx.fillStyle='#facc15'; ctx.fillRect(12, 6.5, 4, 4.5);
@@ -4613,13 +4704,28 @@ function drawOffice() {
   const sx=shake>0?(Math.random()-0.5)*shake:0, sy=shake>0?(Math.random()-0.5)*shake:0;
   ctx.save(); ctx.translate(-(player.x-W/2)+sx, -(player.y-H/2)+sy);
 
-  ctx.fillStyle=PATTERNS.office; ctx.fillRect(0,0,OFFICE_W,OFFICE_H);
-  ctx.strokeStyle='#5c3a21'; ctx.lineWidth=28; ctx.strokeRect(0,0,OFFICE_W,OFFICE_H);
-  ctx.strokeStyle='#8c6239'; ctx.lineWidth=18; ctx.strokeRect(0,0,OFFICE_W,OFFICE_H);
+  const oTheme = getOfficeThemeDef();
+  ctx.fillStyle = getOfficeFloorPattern(); ctx.fillRect(0,0,OFFICE_W,OFFICE_H);
+  if (oTheme.tint) { ctx.fillStyle = oTheme.tint; ctx.fillRect(0,0,OFFICE_W,OFFICE_H); }
+  ctx.strokeStyle = oTheme.wallOut; ctx.lineWidth=28; ctx.strokeRect(0,0,OFFICE_W,OFFICE_H);
+  ctx.strokeStyle = oTheme.wallIn; ctx.lineWidth=18; ctx.strokeRect(0,0,OFFICE_W,OFFICE_H);
 
   if(ownedDecor.rug){ const rx=235,ry=195,rw=350,rh=185; ctx.fillStyle='#e55039'; ctx.beginPath(); ctx.roundRect(rx,ry,rw,rh,8); ctx.fill(); ctx.strokeStyle='#7f1d1d'; ctx.lineWidth=3; ctx.stroke(); ctx.strokeStyle='#fde68a'; ctx.lineWidth=4; ctx.strokeRect(rx+12,ry+12,rw-24,rh-24); }
-  if(ownedDecor.neon) drawGbaText('⚡ HAUNT CONTROL ⚡',OFFICE_W/2,42,'#fde68a',16);
-  if(ownedDecor.board){ drawGbaBlock(105,18,130,42,'#c48f5a','#9c6b3b','#5c3a21'); ctx.fillStyle='#fdf6e3'; for(let i=0;i<Math.min(5,cityNotes);i++)ctx.fillRect(114+i*22,24+(i%2)*6,15,17); }
+  if(ownedDecor.neon) {
+    const glow = ctx.createRadialGradient(OFFICE_W/2, 42, 10, OFFICE_W/2, 42, 190);
+    glow.addColorStop(0, 'rgba(253, 230, 138, 0.28)');
+    glow.addColorStop(1, 'rgba(253, 230, 138, 0)');
+    ctx.fillStyle = glow; ctx.fillRect(OFFICE_W/2 - 190, 0, 380, 160);
+    drawGbaText('⚡ HAUNT CONTROL ⚡',OFFICE_W/2,42,'#fde68a',16);
+  }
+  if(ownedDecor.board){
+    drawGbaBlock(105,18,130,42,'#c48f5a','#9c6b3b','#5c3a21');
+    ctx.fillStyle='#fdf6e3'; for(let i=0;i<Math.min(5,cityNotes);i++)ctx.fillRect(114+i*22,24+(i%2)*6,15,17);
+    if (officeTrophies.length > 0) {
+      ctx.font = '14px sans-serif'; ctx.textAlign = 'left';
+      officeTrophies.slice(-5).forEach((tr, ti) => ctx.fillText(tr.icon, 110 + ti * 23, 55));
+    }
+  }
 
   // Жёлтые лужицы кота (роняют уют)
   for (const p of catPuddles) {
@@ -4675,7 +4781,12 @@ function drawOffice() {
       } else if(ag&&!ag.busy){
         const tag = ag.resignReason ? t('deskWantsQuit') : (ag.refused ? t('deskSulking') : (ag.restTimer>0?`☕ ${ag.name}`:ag.name));
         const col = ag.resignReason ? '#fde047' : (ag.refused ? '#fca5a5' : (ag.restTimer>0?'#7dd3fc':'#fff'));
-        drawColleagueSprite(d.x+58, d.y-14, ag.name, ag.color, tag, col, false, ag);
+        let cxAg = d.x + 58, cyAg = d.y - 14;
+        if (ag.restTimer > 0 && ownedDecor.sofa) {
+          cxAg = SOFA_SPOT.x + SOFA_SPOT.w + 26;
+          cyAg = SOFA_SPOT.y + 42 + (idx % 3) * 44;
+        }
+        drawColleagueSprite(cxAg, cyAg, ag.name, ag.color, tag, col, false, ag);
       }
     });
   }
@@ -5036,11 +5147,12 @@ function startGameFromTitle() {
     enterOffice();
   }
 }
-startGameBtn.addEventListener('click', () => { tryLockLandscapeOrientation(); startGameFromTitle(); });
+startGameBtn.addEventListener('click', startGameFromTitle);
 
 
 function applyStaticTranslations() {
   document.documentElement.lang = lang;
+  localizeRosterNames();
   langBtn.textContent = '🌐 ' + lang.toUpperCase();
   document.querySelectorAll('.lang-pill').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.lang === lang);
@@ -5138,305 +5250,6 @@ document.querySelectorAll('.lang-pill').forEach(btn => {
   btn.addEventListener('click', () => setLang(btn.dataset.lang));
 });
 
-// --- АДАПТИВНОЕ МАСШТАБИРОВАНИЕ, ТАЧ-УПРАВЛЕНИЕ И YOUTUBE PLAYABLES LIFECYCLE ---
-const ytStage = $('yt-stage');
-const touchInput = { moveActive: false, mx: 0, my: 0, aimActive: false };
-
-function tryLockLandscapeOrientation() {
-  try {
-    if (screen.orientation && typeof screen.orientation.lock === 'function') {
-      screen.orientation.lock('landscape').catch(() => {});
-    }
-  } catch (_) {}
-}
-
-function fitStageToViewport() {
-  if (!ytStage) return;
-  const vv = window.visualViewport;
-  const vw = (vv && vv.width) ? vv.width : (window.innerWidth || document.documentElement.clientWidth || 568);
-  const vh = (vv && vv.height) ? vv.height : (window.innerHeight || document.documentElement.clientHeight || 960);
-  const isMobileEmulator = document.body.classList.contains('touch-mode') || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || vw <= 640;
-  const baseW = 568;
-  const baseH = 960;
-  if (isMobileEmulator) {
-    document.body.classList.remove('forced-landscape');
-    document.body.classList.add('forced-portrait');
-    const scale = Math.min(vw / baseW, vh / baseH);
-    ytStage.style.transform = `translate(-50%, -50%) scale(${Math.max(0.25, scale).toFixed(4)})`;
-  } else {
-    document.body.classList.remove('forced-landscape');
-    document.body.classList.remove('forced-portrait');
-    ytStage.style.position = '';
-    ytStage.style.left = '';
-    ytStage.style.top = '';
-    ytStage.style.width = baseW + 'px';
-    ytStage.style.height = '';
-    const scale = Math.min(vw / baseW, vh / baseH);
-    ytStage.style.transform = `scale(${Math.max(0.25, scale).toFixed(4)})`;
-  }
-}
-if (window.visualViewport) {
-  window.visualViewport.addEventListener('resize', fitStageToViewport);
-  window.visualViewport.addEventListener('scroll', fitStageToViewport);
-}
-window.addEventListener('resize', fitStageToViewport);
-window.addEventListener('orientationchange', () => setTimeout(fitStageToViewport, 80));
-
-// Определение тач-устройства / мобильного экрана
-function enableTouchModeIfNeeded() {
-  const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.innerWidth <= 920;
-  if (isTouch) document.body.classList.add('touch-mode');
-  fitStageToViewport();
-}
-window.addEventListener('touchstart', () => {
-  if (!document.body.classList.contains('touch-mode')) {
-    document.body.classList.add('touch-mode');
-    fitStageToViewport();
-  }
-}, { once: true, passive: true });
-
-// Динамический стик на левой половине экрана + контекстные кнопки рядом с объектами
-let mobileCatchToggle = false;
-let stickCenter = { x: 0, y: 0 };
-
-function getViewportMidX() {
-  const vv = window.visualViewport;
-  const vw = (vv && vv.width) ? vv.width : (window.innerWidth || document.documentElement.clientWidth || 914);
-  return vw * 0.5;
-}
-
-function setupVirtualJoysticks() {
-  const moveZone = $('joy-move-zone'), moveKnob = $('joy-move-knob');
-  let moveId = null;
-  const maxR = 40;
-  const joyRadius = 63;
-
-  function placeStickAt(clientX, clientY) {
-    const vv = window.visualViewport;
-    const vw = (vv && vv.width) ? vv.width : (window.innerWidth || document.documentElement.clientWidth || 914);
-    const vh = (vv && vv.height) ? vv.height : (window.innerHeight || document.documentElement.clientHeight || 642);
-    const pad = joyRadius + 10;
-    const cx = Math.max(pad, Math.min(vw * 0.5 - 24, clientX));
-    const cy = Math.max(pad, Math.min(vh - pad, clientY));
-    stickCenter = { x: cx, y: cy };
-    moveZone.style.left = cx.toFixed(1) + 'px';
-    moveZone.style.top = cy.toFixed(1) + 'px';
-    moveZone.style.display = 'flex';
-    moveKnob.style.transform = 'translate(0px, 0px)';
-  }
-
-  function updateMoveStick(clientX, clientY) {
-    const rx = (clientX - stickCenter.x) / joyRadius;
-    const ry = (clientY - stickCenter.y) / joyRadius;
-    const dist = Math.hypot(rx, ry);
-    const clamped = Math.min(1, dist);
-    const ang = Math.atan2(ry, rx);
-    const nx = dist > 0.01 ? Math.cos(ang) * clamped : 0;
-    const ny = dist > 0.01 ? Math.sin(ang) * clamped : 0;
-    moveKnob.style.transform = `translate(${(nx * maxR).toFixed(1)}px, ${(ny * maxR).toFixed(1)}px)`;
-    touchInput.moveActive = true;
-    touchInput.mx = nx;
-    touchInput.my = ny;
-    if (dist > 0.1) {
-      if (state === 'CHASE') {
-        mouse.x = chase.car.x + Math.cos(ang) * 240;
-        mouse.y = chase.car.y + Math.sin(ang) * 240;
-      } else {
-        mouse.x = W / 2 + Math.cos(ang) * 200;
-        mouse.y = H / 2 + Math.sin(ang) * 200;
-      }
-    }
-  }
-
-  function clearMoveStick() {
-    moveId = null;
-    touchInput.moveActive = false;
-    touchInput.mx = 0;
-    touchInput.my = 0;
-    moveZone.style.display = 'none';
-    moveKnob.style.transform = 'translate(0px, 0px)';
-  }
-
-  window.addEventListener('touchstart', e => {
-    if (!document.body.classList.contains('touch-mode')) return;
-    const inWorld = (state === 'OFFICE_WALK' || state === 'PLAYING' || state === 'CHASE');
-    if (!inWorld || moveId !== null) return;
-    if (e.target && e.target.closest && e.target.closest('.touch-act-btn, #hud, #laptop-screen, #activity-modal, #overlay, #intro-modal, #relocate-modal, #resign-modal')) return;
-    for (const t0 of e.changedTouches) {
-      if (t0.clientX <= getViewportMidX()) {
-        e.preventDefault();
-        moveId = t0.identifier;
-        placeStickAt(t0.clientX, t0.clientY);
-        updateMoveStick(t0.clientX, t0.clientY);
-        break;
-      }
-    }
-  }, { passive: false });
-
-  window.addEventListener('touchmove', e => {
-    for (const t0 of e.changedTouches) {
-      if (t0.identifier === moveId) {
-        e.preventDefault();
-        updateMoveStick(t0.clientX, t0.clientY);
-      }
-    }
-  }, { passive: false });
-
-  function endTouch(e) {
-    for (const t0 of e.changedTouches) {
-      if (t0.identifier === moveId) clearMoveStick();
-    }
-  }
-  window.addEventListener('touchend', endTouch);
-  window.addEventListener('touchcancel', endTouch);
-
-  // Тап/ведение по холсту направляет прицел на цель/точку
-  canvas.addEventListener('touchstart', e => {
-    if (!e.touches.length) return;
-    e.preventDefault();
-    updateCanvasPointer(e.touches[0].clientX, e.touches[0].clientY);
-  }, { passive: false });
-  canvas.addEventListener('touchmove', e => {
-    if (!e.touches.length) return;
-    e.preventDefault();
-    updateCanvasPointer(e.touches[0].clientX, e.touches[0].clientY);
-  }, { passive: false });
-
-  const bindTap = (id, fn) => {
-    const el = $(id);
-    if (!el) return;
-    el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(); }, { passive: false });
-    el.addEventListener('click', e => { e.preventDefault(); fn(); });
-  };
-
-  bindTap('tbtn-catch', () => {
-    if (state === 'PLAYING' || state === 'CHASE') {
-      mobileCatchToggle = !mobileCatchToggle;
-      mouse.down = mobileCatchToggle;
-      const btn = $('tbtn-catch');
-      if (btn) btn.classList.toggle('active-beam', mobileCatchToggle);
-    }
-  });
-  bindTap('tbtn-pet', () => { if (state === 'OFFICE_WALK') handlePetCat(); });
-  bindTap('tbtn-laser', () => { if (state === 'OFFICE_WALK') toggleLaser(); });
-  bindTap('tbtn-water', () => {
-    if (state === 'OFFICE_WALK') handleOfficeInteract();
-    else if (state === 'PLAYING' && player.bulbBroken) startBulbReplace();
-  });
-  bindTap('tbtn-console', () => { if (state === 'OFFICE_WALK') openActivity('CONSOLE_MENU'); });
-  bindTap('tbtn-clean', () => {
-    if (state === 'OFFICE_WALK') handleOfficeInteract();
-    else if (state === 'PLAYING') handleHuntInteract();
-  });
-  bindTap('tbtn-slime', () => { if (state === 'OFFICE_WALK') openActivity('TERRARIUM'); });
-  bindTap('tbtn-open', () => { if (state === 'OFFICE_WALK') openLaptop('mail'); });
-  bindTap('tbtn-coffee', () => { if (state === 'OFFICE_WALK') handleOfficeInteract(); });
-
-  document.querySelectorAll('.act-pad-btn').forEach(btn => {
-    const code = btn.dataset.actKey;
-    btn.addEventListener('touchstart', e => {
-      e.preventDefault(); keys[code] = true;
-      if (activityType === 'TETRIS') handleTetrisKey(code);
-      if (activityType === 'SNAKE') handleSnakeKey(code);
-    }, { passive: false });
-    btn.addEventListener('touchend', e => { e.preventDefault(); keys[code] = false; }, { passive: false });
-  });
-  const actFireBtn = $('act-fire-btn');
-  if (actFireBtn) {
-    actFireBtn.addEventListener('touchstart', e => {
-      e.preventDefault();
-      if (activityType === 'TANKS') tankShoot();
-      else if (activityType === 'TETRIS') handleTetrisKey('Space');
-    }, { passive: false });
-  }
-}
-
-function getNearbyOfficeContexts() {
-  const ctxFlags = { pet: false, laser: false, water: false, console: false, clean: false, slime: false, open: false, coffee: false };
-  if (state !== 'OFFICE_WALK') return ctxFlags;
-
-  if (brokenPlantIdx !== -1) {
-    const [px, py] = PLANT_SPOTS[brokenPlantIdx];
-    if (Math.hypot(player.x - px, player.y - py) < 95) ctxFlags.clean = true;
-  }
-  for (const p of catPuddles) {
-    if (Math.hypot(player.x - p.x, player.y - p.y) < 95) { ctxFlags.clean = true; break; }
-  }
-  if (ownedDecor.plants && plantsNeedWater) {
-    for (let i = 0; i < PLANT_SPOTS.length; i++) {
-      if (i === brokenPlantIdx) continue;
-      const [px, py] = PLANT_SPOTS[i];
-      if (Math.hypot(player.x - px, player.y - py) < 95) { ctxFlags.water = true; break; }
-    }
-  }
-  if (ownedDecor.cat && Math.hypot(player.x - officeCat.x, player.y - officeCat.y) < 95) {
-    ctxFlags.pet = true;
-    ctxFlags.laser = true;
-  }
-  if (Math.hypot(player.x - (CONSOLE_SPOT.x + 21), player.y - (CONSOLE_SPOT.y + 26)) < 95) {
-    ctxFlags.console = true;
-  }
-  if (Math.hypot(player.x - (TERRA_SPOT.x + 33), player.y - (TERRA_SPOT.y + 27)) < 95) {
-    ctxFlags.slime = true;
-  }
-  if (Math.hypot(player.x - (OFFICE_DESK.x + 80), player.y - (OFFICE_DESK.y + 32)) < 125) {
-    ctxFlags.open = true;
-  }
-  if (ownedDecor.coffee && Math.hypot(player.x - (COFFEE_SPOT.x + 52), player.y - (COFFEE_SPOT.y + 26)) < 110) {
-    ctxFlags.coffee = true;
-  }
-  return ctxFlags;
-}
-
-function updateMobileControlsUI() {
-  if (!document.body.classList.contains('touch-mode')) return;
-  const moveZone = $('joy-move-zone'), actions = $('touch-actions');
-  const inWorld = (state === 'OFFICE_WALK' || state === 'PLAYING' || state === 'CHASE');
-  if (state !== 'PLAYING' && state !== 'CHASE') {
-    mobileCatchToggle = false;
-    mouse.down = false;
-  }
-  if (!inWorld && moveZone) moveZone.style.display = 'none';
-  actions.style.display = inWorld ? 'flex' : 'none';
-  if (inWorld) {
-    $('joy-move-lbl').textContent = state === 'CHASE' ? t('joySteer') : t('joyMove');
-    const isHuntOrChase = (state === 'PLAYING' || state === 'CHASE');
-    const near = getNearbyOfficeContexts();
-    const canSearchHunt = state === 'PLAYING' && player.bulbBroken && spareBulbs === 0 && player.bulbReplaceTimer <= 0 &&
-      furniture.some(f => !f.searched && Math.hypot(player.x - (f.x + f.w / 2), player.y - (f.y + f.h / 2)) < 75);
-
-    $('tbtn-catch').style.display = isHuntOrChase ? 'flex' : 'none';
-    $('tbtn-catch').classList.toggle('active-beam', mobileCatchToggle && isHuntOrChase);
-    $('tbtn-pet').style.display = near.pet ? 'flex' : 'none';
-    $('tbtn-laser').style.display = near.laser ? 'flex' : 'none';
-    $('tbtn-water').style.display = (near.water || (state === 'PLAYING' && player.bulbBroken)) ? 'flex' : 'none';
-    $('tbtn-console').style.display = near.console ? 'flex' : 'none';
-    $('tbtn-clean').style.display = (near.clean || canSearchHunt) ? 'flex' : 'none';
-    $('tbtn-slime').style.display = near.slime ? 'flex' : 'none';
-    $('tbtn-open').style.display = near.open ? 'flex' : 'none';
-    $('tbtn-coffee').style.display = near.coffee ? 'flex' : 'none';
-  }
-  const actPad = $('act-touch-pad');
-  if (actPad) {
-    const showPad = state === 'ACTIVITY' && ['TANKS', 'TETRIS', 'SNAKE', 'CATCHER'].includes(activityType);
-    actPad.style.display = showPad ? 'block' : 'none';
-    const fireEl = $('act-fire-btn');
-    if (fireEl) fireEl.style.display = (activityType === 'TANKS' || activityType === 'TETRIS') ? 'block' : 'none';
-  }
-}
-
-// Безопасная интеграция с YouTube Playables SDK (если SDK подключён оболочкой) + пауза звука при сворачивании
-let ytGameReadySent = false;
-function notifyYtPlayablesReady() {
-  if (ytGameReadySent) return;
-  ytGameReadySent = true;
-  try {
-    if (window.ytgame && window.ytgame.game) {
-      if (typeof window.ytgame.game.firstFrameReady === 'function') window.ytgame.game.firstFrameReady();
-      if (typeof window.ytgame.game.gameReady === 'function') window.ytgame.game.gameReady();
-    }
-  } catch (_) {}
-}
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     musicState.audio.pause();
@@ -5445,39 +5258,22 @@ document.addEventListener('visibilitychange', () => {
     musicState.audio.play().catch(() => {});
   }
 });
-try {
-  if (window.ytgame && window.ytgame.system) {
-    if (typeof window.ytgame.system.onAudioEnabledChange === 'function') {
-      window.ytgame.system.onAudioEnabledChange(enabled => {
-        if (!enabled && !musicState.muted) toggleMusicMute();
-        else if (enabled && musicState.muted) toggleMusicMute();
-      });
-    }
-    if (typeof window.ytgame.system.onPause === 'function') {
-      window.ytgame.system.onPause(() => { musicState.audio.pause(); updateBeamSound(false); });
-    }
-    if (typeof window.ytgame.system.onResume === 'function') {
-      window.ytgame.system.onResume(() => {
-        if (!musicState.muted && musicState.unlocked && state !== 'TITLE') musicState.audio.play().catch(() => {});
-      });
-    }
-  }
-} catch (_) {}
 
-setupVirtualJoysticks();
-enableTouchModeIfNeeded();
 applyStaticTranslations();
-fitStageToViewport();
 
 let lastTime=performance.now();
 function loop(now){
   const dt=Math.min(0.05,(now-lastTime)/1000);
   lastTime=now;
+  if (hitstopTimer > 0) {
+    hitstopTimer -= dt;
+    draw();
+    requestAnimationFrame(loop);
+    return;
+  }
   update(dt);
   updateStatusHintsHUD();
-  updateMobileControlsUI();
   draw();
-  notifyYtPlayablesReady();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
