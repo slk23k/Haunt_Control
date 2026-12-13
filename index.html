@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -198,10 +197,10 @@
   .tab-btn.active { background: #fdf6e3; color: #3e2723; border-color: #5c3a21; padding-bottom: 9px; z-index: 2; }
   .close-btn { background: #e55039; color: #fff; border-color: #7f1d1d; box-shadow: 0 2px 0 #7f1d1d; padding: 3px 10px; font-size: 11px; }
   .reset-btn { background: #8c6239; color: #fff; border-color: #3e2723; box-shadow: 0 2px 0 #3e2723; padding: 3px 8px; font-size: 10.5px; margin-right: 6px; }
-  .laptop-body { flex: 1; display: flex; overflow: hidden; padding: 10px; background: #fdf6e3; gap: 10px; }
+  .laptop-body { flex: 1; min-height: 0; display: flex; overflow: hidden; padding: 10px; background: #fdf6e3; gap: 10px; }
 
-  #mail-tab { flex: 1; display: flex; gap: 10px; overflow: hidden; }
-  .inbox-list { width: 315px; background: #fffbf0; border: 2.5px solid #8c6239; border-radius: 8px; display: flex; flex-direction: column; overflow-y: auto; }
+  #mail-tab { flex: 1; min-height: 0; display: flex; gap: 10px; overflow: hidden; }
+  .inbox-list { width: 315px; min-height: 0; background: #fffbf0; border: 2.5px solid #8c6239; border-radius: 8px; display: flex; flex-direction: column; overflow-y: auto; }
   .inbox-header { padding: 8px 12px; font-size: 12px; font-weight: 900; background: #e8d5a8; color: #5c3a21; display: flex; justify-content: space-between; border-bottom: 2px solid #8c6239; }
   .email-item { padding: 9px 11px; border-bottom: 1.5px solid #e2cfa4; cursor: pointer; background: #fffbf0; color: #3e2723; }
   .email-item:hover { background: #fef3c7; }
@@ -219,7 +218,7 @@
   .email-meta { margin-top: 4px; font-size: 11px; font-weight: 800; color: #8d6e63; display: flex; justify-content: space-between; }
   .timer-tag { color: #b45309; } .timer-tag.urgent { color: #dc2626; }
 
-  .email-view { flex: 1; padding: 16px 20px; background: #fffbf0; border: 2.5px solid #8c6239; border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between; }
+  .email-view { flex: 1; min-height: 0; padding: 16px 20px; background: #fffbf0; border: 2.5px solid #8c6239; border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; }
   .email-empty { margin: auto; color: #8d6e63; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.6; }
   .view-header { border-bottom: 2px solid #e2cfa4; padding-bottom: 10px; margin-bottom: 12px; }
   .view-subj { font-size: 18px; font-weight: 900; color: #3e2723; margin-bottom: 4px; }
@@ -237,7 +236,7 @@
   .accept-btn.boss-btn { background: #8e44ad; color: #fff; border-color: #4a235a; box-shadow: 0 3px 0 #4a235a; }
   .agent-btn { padding: 11px 14px; font-size: 12px; background: #60a5fa; color: #fff; border-color: #1e3a8a; box-shadow: 0 3px 0 #1e3a8a; }
 
-  .grid-tab { flex: 1; display: none; flex-direction: column; padding: 4px; overflow-y: auto; }
+  .grid-tab { flex: 1; min-height: 0; display: none; flex-direction: column; padding: 4px; overflow-y: auto; }
   .shop-header { margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
   .shop-header h3 { font-size: 15.5px; font-weight: 900; color: #5c3a21; text-transform: uppercase; }
   .shop-sub { font-size: 12px; font-weight: 700; color: #795548; margin-top: 2px; }
