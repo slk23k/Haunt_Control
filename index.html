@@ -266,11 +266,12 @@
   body.touch-mode #mobile-ui { display: block; }
   body.touch-mode #controls-hint { display: none; }
   .joy-zone {
-    position: absolute; bottom: 20px; width: 126px; height: 126px; border-radius: 50%;
-    background: rgba(15, 23, 42, 0.36); border: 2.5px solid rgba(253, 246, 227, 0.6);
-    pointer-events: auto; touch-action: none; display: none; align-items: center; justify-content: center;
+    position: fixed; width: 126px; height: 126px; border-radius: 50%;
+    background: rgba(15, 23, 42, 0.38); border: 2.5px solid rgba(253, 246, 227, 0.68);
+    pointer-events: none; touch-action: none; display: none; align-items: center; justify-content: center;
+    transform: translate(-50%, -50%); z-index: 25;
   }
-  #joy-move-zone { left: 18px; }
+  #joy-move-zone { left: 0; top: 0; }
   .joy-knob {
     width: 50px; height: 50px; border-radius: 50%;
     background: rgba(246, 185, 59, 0.88); border: 2.5px solid #5c3a21;
@@ -5085,11 +5086,11 @@ function fitStageToViewport() {
   const baseH = 642;
   if (needRotate) {
     document.body.classList.add('forced-landscape');
-    const scale = Math.max(vw / baseH, vh / baseW);
+    const scale = Math.min(vw / baseH, vh / baseW);
     ytStage.style.transform = `translate(-50%, -50%) rotate(90deg) scale(${Math.max(0.25, scale).toFixed(4)})`;
   } else if (isMobileEmulator) {
     document.body.classList.add('forced-landscape');
-    const scale = Math.max(vw / baseW, vh / baseH);
+    const scale = Math.min(vw / baseW, vh / baseH);
     ytStage.style.transform = `translate(-50%, -50%) scale(${Math.max(0.25, scale).toFixed(4)})`;
   } else {
     document.body.classList.remove('forced-landscape');
@@ -5122,18 +5123,39 @@ window.addEventListener('touchstart', () => {
   }
 }, { once: true, passive: true });
 
-// Левый виртуальный стик движения + правые кнопки действий (без правого стика)
+// Динамический стик на левой половине экрана + контекстные кнопки рядом с объектами
 let mobileCatchToggle = false;
+let stickCenter = { x: 0, y: 0 };
+
+function getViewportMidX() {
+  const vv = window.visualViewport;
+  const vw = (vv && vv.width) ? vv.width : (window.innerWidth || document.documentElement.clientWidth || 914);
+  return vw * 0.5;
+}
+
 function setupVirtualJoysticks() {
   const moveZone = $('joy-move-zone'), moveKnob = $('joy-move-knob');
   let moveId = null;
   const maxR = 40;
+  const joyRadius = 63;
+
+  function placeStickAt(clientX, clientY) {
+    const vv = window.visualViewport;
+    const vw = (vv && vv.width) ? vv.width : (window.innerWidth || document.documentElement.clientWidth || 914);
+    const vh = (vv && vv.height) ? vv.height : (window.innerHeight || document.documentElement.clientHeight || 642);
+    const pad = joyRadius + 10;
+    const cx = Math.max(pad, Math.min(vw * 0.5 - 24, clientX));
+    const cy = Math.max(pad, Math.min(vh - pad, clientY));
+    stickCenter = { x: cx, y: cy };
+    moveZone.style.left = cx.toFixed(1) + 'px';
+    moveZone.style.top = cy.toFixed(1) + 'px';
+    moveZone.style.display = 'flex';
+    moveKnob.style.transform = 'translate(0px, 0px)';
+  }
 
   function updateMoveStick(clientX, clientY) {
-    const r = moveZone.getBoundingClientRect();
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const rx = (clientX - cx) / (r.width / 2);
-    const ry = (clientY - cy) / (r.height / 2);
+    const rx = (clientX - stickCenter.x) / joyRadius;
+    const ry = (clientY - stickCenter.y) / joyRadius;
     const dist = Math.hypot(rx, ry);
     const clamped = Math.min(1, dist);
     const ang = Math.atan2(ry, rx);
@@ -5154,25 +5176,43 @@ function setupVirtualJoysticks() {
     }
   }
 
-  moveZone.addEventListener('touchstart', e => {
-    e.preventDefault();
-    const t0 = e.changedTouches[0];
-    moveId = t0.identifier;
-    updateMoveStick(t0.clientX, t0.clientY);
+  function clearMoveStick() {
+    moveId = null;
+    touchInput.moveActive = false;
+    touchInput.mx = 0;
+    touchInput.my = 0;
+    moveZone.style.display = 'none';
+    moveKnob.style.transform = 'translate(0px, 0px)';
+  }
+
+  window.addEventListener('touchstart', e => {
+    if (!document.body.classList.contains('touch-mode')) return;
+    const inWorld = (state === 'OFFICE_WALK' || state === 'PLAYING' || state === 'CHASE');
+    if (!inWorld || moveId !== null) return;
+    if (e.target && e.target.closest && e.target.closest('.touch-act-btn, #hud, #laptop-screen, #activity-modal, #overlay, #intro-modal, #relocate-modal, #resign-modal')) return;
+    for (const t0 of e.changedTouches) {
+      if (t0.clientX <= getViewportMidX()) {
+        e.preventDefault();
+        moveId = t0.identifier;
+        placeStickAt(t0.clientX, t0.clientY);
+        updateMoveStick(t0.clientX, t0.clientY);
+        break;
+      }
+    }
   }, { passive: false });
 
   window.addEventListener('touchmove', e => {
     for (const t0 of e.changedTouches) {
-      if (t0.identifier === moveId) { e.preventDefault(); updateMoveStick(t0.clientX, t0.clientY); }
+      if (t0.identifier === moveId) {
+        e.preventDefault();
+        updateMoveStick(t0.clientX, t0.clientY);
+      }
     }
   }, { passive: false });
 
   function endTouch(e) {
     for (const t0 of e.changedTouches) {
-      if (t0.identifier === moveId) {
-        moveId = null; touchInput.moveActive = false; touchInput.mx = 0; touchInput.my = 0;
-        moveKnob.style.transform = 'translate(0px, 0px)';
-      }
+      if (t0.identifier === moveId) clearMoveStick();
     }
   }
   window.addEventListener('touchend', endTouch);
@@ -5197,7 +5237,6 @@ function setupVirtualJoysticks() {
     el.addEventListener('click', e => { e.preventDefault(); fn(); });
   };
 
-  // ЛОВИТЬ — включает/выключает луч ловли на выезде или погоне
   bindTap('tbtn-catch', () => {
     if (state === 'PLAYING' || state === 'CHASE') {
       mobileCatchToggle = !mobileCatchToggle;
@@ -5206,30 +5245,21 @@ function setupVirtualJoysticks() {
       if (btn) btn.classList.toggle('active-beam', mobileCatchToggle);
     }
   });
-  // ПОГЛАДИТЬ — гладит кота в офисе
   bindTap('tbtn-pet', () => { if (state === 'OFFICE_WALK') handlePetCat(); });
-  // ЛАЗЕР — включает/выключает лазер для кота в офисе
   bindTap('tbtn-laser', () => { if (state === 'OFFICE_WALK') toggleLaser(); });
-  // ПОЛИТЬ — поливает растения в офисе (или меняет лампу на выезде, если разбита)
   bindTap('tbtn-water', () => {
     if (state === 'OFFICE_WALK') handleOfficeInteract();
     else if (state === 'PLAYING' && player.bulbBroken) startBulbReplace();
   });
-  // ПРИСТАВКА — открывает ретро-приставку в офисе
   bindTap('tbtn-console', () => { if (state === 'OFFICE_WALK') openActivity('CONSOLE_MENU'); });
-  // УБРАТЬ — убирает лужицы/черепки в офисе или обыскивает мебель на выезде
   bindTap('tbtn-clean', () => {
     if (state === 'OFFICE_WALK') handleOfficeInteract();
     else if (state === 'PLAYING') handleHuntInteract();
   });
-  // СЛИЗНИ — открывает террариум со слизнями в офисе
   bindTap('tbtn-slime', () => { if (state === 'OFFICE_WALK') openActivity('TERRARIUM'); });
-  // ОТКРЫТЬ — открывает ноутбук заявок/магазина в офисе
   bindTap('tbtn-open', () => { if (state === 'OFFICE_WALK') openLaptop('mail'); });
-  // КОФЕ — пьёт кофе в офисе
   bindTap('tbtn-coffee', () => { if (state === 'OFFICE_WALK') handleOfficeInteract(); });
 
-  // D-pad и кнопка действия для мини-игр на ретро-приставке
   document.querySelectorAll('.act-pad-btn').forEach(btn => {
     const code = btn.dataset.actKey;
     btn.addEventListener('touchstart', e => {
@@ -5249,6 +5279,43 @@ function setupVirtualJoysticks() {
   }
 }
 
+function getNearbyOfficeContexts() {
+  const ctxFlags = { pet: false, laser: false, water: false, console: false, clean: false, slime: false, open: false, coffee: false };
+  if (state !== 'OFFICE_WALK') return ctxFlags;
+
+  if (brokenPlantIdx !== -1) {
+    const [px, py] = PLANT_SPOTS[brokenPlantIdx];
+    if (Math.hypot(player.x - px, player.y - py) < 95) ctxFlags.clean = true;
+  }
+  for (const p of catPuddles) {
+    if (Math.hypot(player.x - p.x, player.y - p.y) < 95) { ctxFlags.clean = true; break; }
+  }
+  if (ownedDecor.plants && plantsNeedWater) {
+    for (let i = 0; i < PLANT_SPOTS.length; i++) {
+      if (i === brokenPlantIdx) continue;
+      const [px, py] = PLANT_SPOTS[i];
+      if (Math.hypot(player.x - px, player.y - py) < 95) { ctxFlags.water = true; break; }
+    }
+  }
+  if (ownedDecor.cat && Math.hypot(player.x - officeCat.x, player.y - officeCat.y) < 95) {
+    ctxFlags.pet = true;
+    ctxFlags.laser = true;
+  }
+  if (Math.hypot(player.x - (CONSOLE_SPOT.x + 21), player.y - (CONSOLE_SPOT.y + 26)) < 95) {
+    ctxFlags.console = true;
+  }
+  if (Math.hypot(player.x - (TERRA_SPOT.x + 33), player.y - (TERRA_SPOT.y + 27)) < 95) {
+    ctxFlags.slime = true;
+  }
+  if (Math.hypot(player.x - (OFFICE_DESK.x + 80), player.y - (OFFICE_DESK.y + 32)) < 125) {
+    ctxFlags.open = true;
+  }
+  if (ownedDecor.coffee && Math.hypot(player.x - (COFFEE_SPOT.x + 52), player.y - (COFFEE_SPOT.y + 26)) < 110) {
+    ctxFlags.coffee = true;
+  }
+  return ctxFlags;
+}
+
 function updateMobileControlsUI() {
   if (!document.body.classList.contains('touch-mode')) return;
   const moveZone = $('joy-move-zone'), actions = $('touch-actions');
@@ -5257,22 +5324,25 @@ function updateMobileControlsUI() {
     mobileCatchToggle = false;
     mouse.down = false;
   }
-  moveZone.style.display = inWorld ? 'flex' : 'none';
+  if (!inWorld && moveZone) moveZone.style.display = 'none';
   actions.style.display = inWorld ? 'flex' : 'none';
   if (inWorld) {
     $('joy-move-lbl').textContent = state === 'CHASE' ? t('joySteer') : t('joyMove');
     const isHuntOrChase = (state === 'PLAYING' || state === 'CHASE');
-    const isOffice = (state === 'OFFICE_WALK');
+    const near = getNearbyOfficeContexts();
+    const canSearchHunt = state === 'PLAYING' && player.bulbBroken && spareBulbs === 0 && player.bulbReplaceTimer <= 0 &&
+      furniture.some(f => !f.searched && Math.hypot(player.x - (f.x + f.w / 2), player.y - (f.y + f.h / 2)) < 75);
+
     $('tbtn-catch').style.display = isHuntOrChase ? 'flex' : 'none';
     $('tbtn-catch').classList.toggle('active-beam', mobileCatchToggle && isHuntOrChase);
-    $('tbtn-pet').style.display = isOffice ? 'flex' : 'none';
-    $('tbtn-laser').style.display = isOffice ? 'flex' : 'none';
-    $('tbtn-water').style.display = (isOffice || (state === 'PLAYING' && player.bulbBroken)) ? 'flex' : 'none';
-    $('tbtn-console').style.display = isOffice ? 'flex' : 'none';
-    $('tbtn-clean').style.display = (isOffice || state === 'PLAYING') ? 'flex' : 'none';
-    $('tbtn-slime').style.display = isOffice ? 'flex' : 'none';
-    $('tbtn-open').style.display = isOffice ? 'flex' : 'none';
-    $('tbtn-coffee').style.display = isOffice ? 'flex' : 'none';
+    $('tbtn-pet').style.display = near.pet ? 'flex' : 'none';
+    $('tbtn-laser').style.display = near.laser ? 'flex' : 'none';
+    $('tbtn-water').style.display = (near.water || (state === 'PLAYING' && player.bulbBroken)) ? 'flex' : 'none';
+    $('tbtn-console').style.display = near.console ? 'flex' : 'none';
+    $('tbtn-clean').style.display = (near.clean || canSearchHunt) ? 'flex' : 'none';
+    $('tbtn-slime').style.display = near.slime ? 'flex' : 'none';
+    $('tbtn-open').style.display = near.open ? 'flex' : 'none';
+    $('tbtn-coffee').style.display = near.coffee ? 'flex' : 'none';
   }
   const actPad = $('act-touch-pad');
   if (actPad) {
