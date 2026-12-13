@@ -1775,6 +1775,8 @@ const SFX_FILES = {
   beam1: 'beam1.mp3',
   beam2: 'beam2.mp3',
   beam3: 'beam3.mp3',
+  beam4: 'beam4.mp3',
+  beam5: 'beam5.mp3',
   ghostCatch: 'ghost_catch.mp3',
   hurt: 'hurt.mp3',
   dash: 'dash.mp3',
@@ -1789,16 +1791,26 @@ const beamAudio = new Audio();
 beamAudio.loop = true;
 beamAudio.volume = 0.45;
 let beamActiveLvl = -1;
+const BEAM_FILES_BY_PACK = ['beam1.mp3', 'beam2.mp3', 'beam3.mp3', 'beam4.mp3', 'beam5.mp3'];
+beamAudio.addEventListener('error', () => {
+  // Fallback if beam4.mp3 / beam5.mp3 are not yet added to repo
+  if (beamActiveLvl >= 3) {
+    beamAudio.src = 'beam3.mp3';
+    beamAudio.currentTime = 0;
+    if (!musicState.muted && musicState.unlocked) beamAudio.play().catch(() => {});
+  }
+});
 function updateBeamSound(active) {
   if (!active || musicState.muted || !musicState.unlocked) {
     if (!beamAudio.paused) { beamAudio.pause(); beamAudio.currentTime = 0; }
     beamActiveLvl = -1;
     return;
   }
-  const lvl = Math.min(2, Math.max(0, upgrades.pack || 0));
+  const maxIdx = BEAM_FILES_BY_PACK.length - 1;
+  const lvl = Math.min(maxIdx, Math.max(0, upgrades.pack || 0));
   if (beamActiveLvl !== lvl) {
     beamActiveLvl = lvl;
-    beamAudio.src = `beam${lvl + 1}.mp3`;
+    beamAudio.src = BEAM_FILES_BY_PACK[lvl];
     beamAudio.currentTime = 0;
   }
   if (beamAudio.paused) beamAudio.play().catch(() => {});
@@ -4196,7 +4208,6 @@ function update(dt) {
       if (best) {
         player.targetGhost = best;
         best.struggleTimer = 0;
-        playSfx('laserClick', 0.8);
         shake = Math.max(shake, 4.5);
         spawnParticles(best.x, best.y, '#7dd3fc', 10);
         floatingTexts.push({ x: best.x, y: best.y - best.r - 12, text: t('floatLocked'), color: '#7dd3fc', life: 0.65 });
