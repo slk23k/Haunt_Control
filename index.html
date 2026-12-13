@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -5078,9 +5079,11 @@ function tryLockLandscapeOrientation() {
 function fitStageToViewport() {
   if (!ytStage) return;
   const vv = window.visualViewport;
-  const vw = (vv && vv.width) ? vv.width : (window.innerWidth || document.documentElement.clientWidth || 914);
-  const vh = (vv && vv.height) ? vv.height : (window.innerHeight || document.documentElement.clientHeight || 642);
-  const isMobileEmulator = document.body.classList.contains('touch-mode') || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || vw <= 980;
+  const rawW = (vv && vv.width) ? vv.width : (window.innerWidth || document.documentElement.clientWidth || 914);
+  const rawH = (vv && vv.height) ? vv.height : (window.innerHeight || document.documentElement.clientHeight || 642);
+  const vw = Math.max(rawW, window.innerWidth || 0);
+  const vh = Math.max(rawH, window.innerHeight || 0);
+  const isMobileEmulator = document.body.classList.contains('touch-mode') || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || Math.min(vw, vh) <= 600;
   const needRotate = isMobileEmulator && vh > vw;
   const baseW = 914;
   const baseH = 642;
@@ -5090,7 +5093,7 @@ function fitStageToViewport() {
     ytStage.style.transform = `translate(-50%, -50%) rotate(90deg) scale(${Math.max(0.25, scale).toFixed(4)})`;
   } else if (isMobileEmulator) {
     document.body.classList.add('forced-landscape');
-    const scale = Math.min(vw / baseW, vh / baseH);
+    const scale = Math.max(vw / baseW, vh / baseH);
     ytStage.style.transform = `translate(-50%, -50%) scale(${Math.max(0.25, scale).toFixed(4)})`;
   } else {
     document.body.classList.remove('forced-landscape');
@@ -5099,7 +5102,7 @@ function fitStageToViewport() {
     ytStage.style.top = '';
     ytStage.style.width = baseW + 'px';
     ytStage.style.height = '';
-    const scale = Math.min(vw / baseW, vh / baseH);
+    const scale = Math.min(rawW / baseW, rawH / baseH);
     ytStage.style.transform = `scale(${Math.max(0.25, scale).toFixed(4)})`;
   }
 }
